@@ -6,7 +6,7 @@ import { marcarRecordado } from "@/lib/acciones";
 import { requerirSesion } from "@/lib/auth";
 import { cobrosAtrasados } from "@/lib/datos";
 import { diasEntre, dinero, fechaCorta, hoyISO, linkWhatsApp, mensajeCobro } from "@/lib/formato";
-import { urlBase } from "@/lib/suscripcion";
+import { urlBase } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Cobros atrasados" };
 

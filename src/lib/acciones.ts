@@ -4,11 +4,11 @@ import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { InStatement } from "@libsql/client";
-import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirAcceso, requerirSesion } from "./auth";
+import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirSesion } from "./auth";
 import { avisar, avisoDePrueba } from "./avisos";
 import { enviarEmail } from "./email";
 import { MAX_BYTES_FOTO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
-import { cancelarSuscripcionMP, cobroActivo, crearSuscripcionMP, urlBase } from "./suscripcion";
+import { urlBase } from "./url";
 import { ejecutar, fila, lote, nuevoId } from "./db";
 import { cargarDatosDeEjemplo } from "./demo";
 import { calcularTotales, dinero, esFechaISO, hoyISO, MEDIOS_PAGO, CONDICIONES_IVA } from "./formato";
@@ -157,36 +157,6 @@ export async function restablecerClave(fd: FormData): Promise<Resultado> {
   redirect("/inicio");
 }
 
-/* ───────────── Suscripción ───────────── */
-
-export async function suscribirse(fd: FormData): Promise<Resultado> {
-  const { negocio } = await requerirSesion();
-  if (!cobroActivo()) return { error: "El cobro de la suscripción todavía no está habilitado." };
-  const email = texto(fd, "email_mp", 120).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Escribí el email de tu cuenta de Mercado Pago." };
-
-  let link: string | null = null;
-  try {
-    link = await crearSuscripcionMP(negocio, email);
-  } catch {
-    return { error: "No pudimos conectar con Mercado Pago. Probá de nuevo en unos minutos." };
-  }
-  if (!link) return { error: "Mercado Pago no nos dio el link de pago. Probá de nuevo en unos minutos." };
-  actualizar();
-  redirect(link);
-}
-
-export async function cancelarSuscripcion(): Promise<void> {
-  const { negocio } = await requerirSesion();
-  try {
-    await cancelarSuscripcionMP(negocio);
-  } catch {
-    redirect("/suscripcion?error=cancelar");
-  }
-  actualizar();
-  redirect("/suscripcion?cancelada=1");
-}
-
 /* ───────────── Mi negocio ───────────── */
 
 export async function guardarNegocio(fd: FormData): Promise<Resultado> {
@@ -232,7 +202,7 @@ function datosCliente(fd: FormData, prefijo = "") {
 }
 
 export async function guardarCliente(fd: FormData): Promise<Resultado> {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const id = texto(fd, "id");
   const d = datosCliente(fd);
   if (!d[0]) return { error: "Escribí el nombre del cliente." };
@@ -290,7 +260,7 @@ async function resolverCliente(negocioId: string, fd: FormData): Promise<{ id?: 
 /* ───────────── Lista de precios ───────────── */
 
 export async function guardarPrecio(fd: FormData): Promise<Resultado> {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const id = texto(fd, "id");
   const nombre = texto(fd, "nombre", 120);
   const precio = numero(fd.get("precio"));
@@ -313,7 +283,7 @@ export async function borrarPrecio(fd: FormData) {
 
 /** Sube (o baja) todos los precios de la lista un porcentaje. Pensado para la inflación. */
 export async function ajustarPrecios(fd: FormData): Promise<Resultado> {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const pct = numero(fd.get("porcentaje"));
   if (!pct || pct <= -90 || pct > 500) return { error: "Escribí un porcentaje válido, por ejemplo 10." };
   const redondeo = [1, 10, 100, 1000].includes(numero(fd.get("redondeo"))) ? numero(fd.get("redondeo")) : 100;
@@ -330,7 +300,7 @@ export async function ajustarPrecios(fd: FormData): Promise<Resultado> {
 const RUTA = { presupuesto: "/presupuestos", cobro: "/cobros" } as const;
 
 export async function guardarDoc(fd: FormData): Promise<Resultado> {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const tipo = texto(fd, "tipo") === "cobro" ? "cobro" : "presupuesto";
   const id = texto(fd, "id");
   const titulo = texto(fd, "titulo", 140);
@@ -586,7 +556,7 @@ export async function marcarRecordado(id: string) {
 /* ───────────── Pagos ───────────── */
 
 export async function registrarPago(fd: FormData): Promise<Resultado> {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const docId = texto(fd, "doc_id");
   const monto = numero(fd.get("monto"));
   const medio = texto(fd, "medio");
@@ -615,7 +585,7 @@ export async function borrarPago(fd: FormData) {
 /* ───────────── Trabajos ───────────── */
 
 export async function guardarTrabajo(fd: FormData): Promise<Resultado> {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const id = texto(fd, "id");
   const titulo = texto(fd, "titulo", 140);
   if (!titulo) return { error: "Contá en pocas palabras qué trabajo es." };
@@ -654,7 +624,7 @@ export async function guardarTrabajo(fd: FormData): Promise<Resultado> {
 /* ───────────── Fotos del trabajo ───────────── */
 
 export async function subirFoto(fd: FormData): Promise<Resultado> {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const trabajoId = texto(fd, "trabajo_id");
   const etapa = texto(fd, "etapa") === "antes" ? "antes" : "despues";
   const archivo = fd.get("foto");

@@ -46,7 +46,7 @@ export function GrillaFotos({
 }
 
 /** Sección de fotos en el detalle del trabajo: antes y después, con botón para agregar. */
-export function FotosTrabajo({ trabajoId, fotos, puedeSubir }: { trabajoId: string; fotos: Foto[]; puedeSubir: boolean }) {
+export function FotosTrabajo({ trabajoId, fotos }: { trabajoId: string; fotos: Foto[] }) {
   return (
     <div className="space-y-5">
       {ETAPAS.map(({ etapa, titulo }) => {
@@ -57,7 +57,7 @@ export function FotosTrabajo({ trabajoId, fotos, puedeSubir }: { trabajoId: stri
               {titulo} <span className="font-normal text-suave">({deEtapa.length})</span>
             </h3>
             {deEtapa.length > 0 && <GrillaFotos fotos={deEtapa} url={(id) => `/fotos/${id}`} borrable />}
-            {puedeSubir && <SubirFotos trabajoId={trabajoId} etapa={etapa} />}
+            <SubirFotos trabajoId={trabajoId} etapa={etapa} />
           </div>
         );
       })}

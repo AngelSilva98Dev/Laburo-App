@@ -9,7 +9,7 @@ import {
   marcarEnviado,
   registrarPago,
 } from "@/lib/acciones";
-import { requerirAcceso, requerirSesion } from "@/lib/auth";
+import { requerirSesion } from "@/lib/auth";
 import { marcarVistos } from "@/lib/avisos";
 import {
   cobroExistente,
@@ -159,7 +159,7 @@ export async function FormularioDoc({
   /** Para arrancar con datos ya cargados: desde un cliente, un presupuesto o un trabajo. */
   desde?: { cliente?: string; presupuesto?: string; trabajo?: string };
 }) {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const tx = TEXTOS[tipo];
   const hoy = hoyISO();
   const [clientes, precios] = await Promise.all([listarClientes(negocio.id), listarPrecios(negocio.id)]);

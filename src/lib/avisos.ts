@@ -2,7 +2,7 @@ import { after } from "next/server";
 import * as webpush from "web-push";
 import { ejecutar, fila, filas, nuevoId } from "./db";
 import { enviarEmail } from "./email";
-import { urlBase } from "./suscripcion";
+import { urlBase } from "./url";
 
 /**
  * Avisos para el trabajador: "Laura aceptó tu presupuesto", "Carlos dice que ya te pagó"…

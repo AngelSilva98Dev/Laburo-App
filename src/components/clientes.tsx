@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { guardarCliente } from "@/lib/acciones";
-import { requerirAcceso } from "@/lib/auth";
+import { requerirSesion } from "@/lib/auth";
 import { obtenerCliente } from "@/lib/datos";
 import { Formulario } from "./formulario";
 import { Encabezado } from "./ui";
 
 export async function FormularioCliente({ id }: { id?: string }) {
-  const { negocio } = await requerirAcceso();
+  const { negocio } = await requerirSesion();
   const c = id ? await obtenerCliente(negocio.id, id) : null;
   if (id && !c) notFound();
   const volver = id ? `/clientes/${id}` : "/clientes";

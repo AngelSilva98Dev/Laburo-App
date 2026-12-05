@@ -31,4 +31,4 @@ export function identificacion(comienzo: string) {
 }
 
 /** Fecha de la última revisión de los textos legales. Actualizala cuando los cambies. */
-export const LEGAL_VIGENCIA = "16 de noviembre de 2026";
+export const LEGAL_VIGENCIA = "5 de diciembre de 2026";

@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { ejecutar, fila } from "./db";
 import type { Negocio } from "./datos";
-import { acceso } from "./suscripcion";
 
 const COOKIE = "sesion";
 const DIAS = 60;
@@ -74,16 +73,6 @@ export async function requerirSesion(): Promise<Sesion> {
   await connection();
   const s = await sesionActual();
   if (!s) redirect("/ingresar");
-  return s;
-}
-
-/**
- * Para cargar o cambiar datos: además de la sesión, pide prueba vigente o suscripción al día.
- * Con la cuenta vencida se puede seguir mirando todo, pero para cargar hay que suscribirse.
- */
-export async function requerirAcceso(): Promise<Sesion> {
-  const s = await requerirSesion();
-  if (!acceso(s.negocio).puedeEscribir) redirect("/suscripcion");
   return s;
 }
 

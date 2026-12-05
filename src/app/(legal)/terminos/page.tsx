@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { dinero } from "@/lib/formato";
 import { identificacion, LEGAL_VIGENCIA, TITULAR } from "@/lib/legal";
-import { DIAS_PRUEBA, PRECIO_MENSUAL } from "@/lib/suscripcion";
 
 export const metadata: Metadata = { title: "Términos y condiciones" };
 
@@ -33,23 +31,14 @@ export default function Terminos() {
         <li>Si creés que alguien entró a tu cuenta sin permiso, avisanos enseguida.</li>
       </ul>
 
-      <h2>4. Prueba gratis y precio</h2>
+      <h2>4. Precio</h2>
       <ul>
-        <li>Al registrarte tenés {DIAS_PRUEBA} días de prueba gratis, sin cargar un medio de pago.</li>
-        <li>Terminada la prueba, para seguir cargando información necesitás una suscripción mensual de {dinero(PRECIO_MENSUAL)} (pesos argentinos, precio final).</li>
-        <li>La suscripción se cobra por mes adelantado a través de Mercado Pago, con el medio de pago que elijas ahí, y se renueva sola cada mes hasta que te des de baja.</li>
-        <li>Si cambiamos el precio, te avisamos por email y dentro del servicio con al menos 30 días de anticipación. Si no estás de acuerdo, podés darte de baja antes de que rija el precio nuevo.</li>
-        <li>Si un pago no se puede cobrar, la suscripción queda sin efecto hasta que se regularice. Tus datos no se borran por eso.</li>
+        <li>Laburo es gratis. No te pedimos tarjeta ni ningún medio de pago.</li>
+        <li>Si algún día agregamos funciones pagas, van a ser opcionales y te vamos a avisar por email y dentro del servicio con al menos 30 días de anticipación. Nunca te vamos a cobrar nada sin que lo aceptes.</li>
       </ul>
 
-      <h2>5. Baja y arrepentimiento</h2>
-      <ul>
-        <li>Podés darte de baja cuando quieras, sin costo y sin dar explicaciones, desde <Link href="/suscripcion" className="font-semibold text-marca-700 underline">Suscripción</Link> → “Dar de baja mi suscripción”. También podés cancelarla desde tu cuenta de Mercado Pago.</li>
-        <li>La baja evita los cobros futuros. El mes ya pagado no se reintegra, salvo en el caso del punto siguiente.</li>
-        <li>
-          <strong>Derecho de arrepentimiento:</strong> como contrataste por internet, tenés 10 días corridos desde la contratación para arrepentirte sin costo (art. 34 de la Ley 24.240 y art. 1110 del Código Civil y Comercial). Date de baja desde el servicio o escribinos a {TITULAR.email} y te devolvemos lo que hayas pagado.
-        </li>
-      </ul>
+      <h2>5. Baja</h2>
+      <p>Podés dejar de usar Laburo cuando quieras. Si querés que borremos tu cuenta y tus datos, escribinos a {TITULAR.email}.</p>
 
       <h2>6. Qué es Laburo y qué no es</h2>
       <ul>
@@ -68,7 +57,7 @@ export default function Terminos() {
 
       <h2>9. Disponibilidad y responsabilidad</h2>
       <p>
-        Trabajamos para que Laburo funcione siempre, pero puede haber interrupciones por mantenimiento o por fallas de terceros (internet, servidores, Mercado Pago, WhatsApp). Te recomendamos conservar por tu cuenta la información importante. En la medida en que la ley lo permita, nuestra responsabilidad se limita a lo que hayas pagado por el servicio en los últimos tres meses. Nada de esto limita los derechos que te da la Ley de Defensa del Consumidor.
+        Trabajamos para que Laburo funcione siempre, pero puede haber interrupciones por mantenimiento o por fallas de terceros (internet, servidores, WhatsApp). El servicio se ofrece gratis y tal como está. Te recomendamos conservar por tu cuenta la información importante (podés descargarla en Excel desde “Más”). Nada de esto limita los derechos que te da la Ley de Defensa del Consumidor.
       </p>
 
       <h2>10. Cambios en estos términos</h2>

@@ -8,7 +8,6 @@ import { borrarTrabajo, cambiarEstadoTrabajo } from "@/lib/acciones";
 import { requerirSesion } from "@/lib/auth";
 import { cobroExistente, obtenerTrabajo } from "@/lib/datos";
 import { fotosDeTrabajo } from "@/lib/fotos";
-import { acceso } from "@/lib/suscripcion";
 import { estadoTrabajo, fechaAmigable, fechaLarga, hoyISO, linkMapa, linkWhatsApp, telefonoWhatsApp } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Trabajo" };
@@ -126,7 +125,7 @@ export default async function DetalleTrabajo({ params }: { params: Promise<{ id:
       )}
 
       <TituloSeccion>Fotos del trabajo</TituloSeccion>
-      <FotosTrabajo trabajoId={t.id} fotos={fotos} puedeSubir={acceso(negocio).puedeEscribir} />
+      <FotosTrabajo trabajoId={t.id} fotos={fotos} />
 
       <TituloSeccion>Otras acciones</TituloSeccion>
       <div className="grid gap-3 sm:grid-cols-2">

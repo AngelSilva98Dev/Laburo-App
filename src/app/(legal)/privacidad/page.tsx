@@ -25,12 +25,12 @@ export default function Privacidad() {
         <li><strong>De tus clientes:</strong> los datos que vos cargues (nombre, teléfono, dirección, email, CUIT o DNI, notas) y los presupuestos, trabajos, cobros y pagos relacionados.</li>
         <li><strong>De uso:</strong> una cookie de sesión para mantenerte conectado y registros técnicos básicos para la seguridad del servicio.</li>
       </ul>
-      <p>No guardamos datos de tarjetas ni de cuentas bancarias: los pagos de la suscripción los procesa Mercado Pago.</p>
+      <p>No guardamos datos de tarjetas ni de cuentas bancarias.</p>
 
       <h2>3. Para qué los usamos</h2>
       <ul>
         <li>Para darte el servicio: mostrarte tu información, armar tus presupuestos y cobros y generar los links que les mandás a tus clientes.</li>
-        <li>Para administrar tu cuenta y tu suscripción, y para escribirte por temas del servicio (por ejemplo, recuperar tu contraseña o avisarte de un cambio de precio).</li>
+        <li>Para administrar tu cuenta y para escribirte por temas del servicio (por ejemplo, recuperar tu contraseña o avisarte de un cambio importante).</li>
         <li>Para cuidar la seguridad del servicio y cumplir con obligaciones legales.</li>
       </ul>
       <p>No vendemos tus datos ni los de tus clientes, y no los usamos para publicidad de terceros.</p>
@@ -47,7 +47,6 @@ export default function Privacidad() {
       <p>Solo con los proveedores que necesitamos para funcionar, y solo en la medida necesaria:</p>
       <ul>
         <li>Alojamiento del sitio y de la base de datos (Vercel y Turso), cuyos servidores pueden estar fuera de la Argentina.</li>
-        <li>Mercado Pago, para cobrar la suscripción.</li>
         <li>Un servicio de envío de emails (Resend), para mensajes como el de recuperación de contraseña.</li>
       </ul>
       <p>También podemos entregar información si lo exige una autoridad competente con una orden válida.</p>

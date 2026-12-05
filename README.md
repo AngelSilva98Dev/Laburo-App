@@ -20,7 +20,6 @@ Plataforma de gestión para oficios y servicios a domicilio en Argentina (plomer
 | **Cuánto gané** | Lo cobrado en el mes, comparación con el mes anterior, últimos 6 meses y por medio de pago. |
 | **Mis datos en Excel** | Descarga de clientes, presupuestos, cobros, pagos, trabajos e ítems en una planilla. |
 | **Apariencia** | Modo claro, oscuro o automático (igual que el celular). |
-| **Suscripción** | Prueba gratis, suscripción mensual con Mercado Pago, bloqueo de carga al vencer y botón de baja. |
 | **Legales** | Términos y condiciones y Política de privacidad (Ley 25.326), en borrador para revisión de un abogado. |
 
 El circuito completo es: **presupuesto → el cliente acepta → trabajo agendado → trabajo terminado → cobro → pago**. Cada pantalla ofrece el paso siguiente.
@@ -55,29 +54,14 @@ npm run dev
 
 Abrí <http://localhost:3000> y tocá **"Probar con datos de ejemplo"**. En tu computadora los datos se guardan solos en `data/laburo.db` (SQLite), sin configurar nada.
 
-## Cómo publicarlo y empezar a cobrar
+## Cómo publicarlo
 
-El código ya incluye prueba gratis, suscripción mensual, recuperación de contraseña y textos legales. Para ponerlo en marcha hacen falta cuentas en cuatro servicios y cargar sus claves como variables de entorno (la lista completa está en `.env.example`).
+Laburo es gratis para quien lo usa: no hay prueba, suscripción ni bloqueos. Para ponerlo en marcha hacen falta cuentas en tres servicios y cargar sus claves como variables de entorno (la lista completa está en `.env.example`).
 
 1. **Base de datos — [Turso](https://turso.tech).** Creá una base y copiá su URL y un token → `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`. Las tablas se crean solas.
 2. **Hosting — [Vercel](https://vercel.com).** "Add New → Project", elegí este repositorio de GitHub y cargá las variables de entorno. Después conectá tu dominio y poné esa dirección en `URL_PUBLICA`.
 3. **Emails — [Resend](https://resend.com).** Verificá tu dominio y creá una API key → `RESEND_API_KEY`, `EMAIL_REMITENTE`. Sin esto, "Olvidé mi contraseña" no envía nada.
-4. **Cobro — [Mercado Pago Developers](https://www.mercadopago.com.ar/developers).** Creá una aplicación con el producto Suscripciones y copiá el Access Token de producción → `MP_ACCESS_TOKEN`. En "Webhooks" apuntá a `https://TU-DOMINIO/api/mercadopago`, activá el evento de suscripciones y copiá la clave secreta → `MP_WEBHOOK_SECRET`.
-5. **Tarea diaria.** `vercel.json` programa `/api/cron/diario` todos los días a las 9 (hora de Argentina): avisa a quienes se les termina la prueba gratis. Cargá `CRON_SECRET` con cualquier texto largo y Vercel lo usa solo.
-6. **Precio y prueba.** `PRECIO_MENSUAL` (en pesos) y `DIAS_PRUEBA`.
-7. **Textos legales.** Completá `LEGAL_TITULAR`, `LEGAL_CUIT`, `LEGAL_DOMICILIO` y `EMAIL_CONTACTO`. Los textos de `/terminos` y `/privacidad` son un borrador: hacelos revisar por un abogado antes de publicar.
-
-### Cómo funciona el cobro
-
-- Cada cuenta nueva tiene `DIAS_PRUEBA` días gratis, sin cargar tarjeta.
-- Al terminar la prueba, la cuenta puede seguir **viendo** todo, pero para **cargar** cosas nuevas tiene que suscribirse desde "Suscripción". Nunca se le esconden sus datos.
-- La suscripción es un débito mensual de Mercado Pago. Cuando Mercado Pago avisa que se autorizó, se pausó o se canceló, la cuenta se actualiza sola.
-- El usuario puede darse de baja con un botón desde "Suscripción" (botón de baja y de arrepentimiento).
-- **Mientras `MP_ACCESS_TOKEN` esté vacío no se cobra y nadie se bloquea.** Sirve para lanzar gratis y activar el cobro más adelante.
-
-### Antes de cobrarle a alguien de verdad
-
-La integración con Mercado Pago está escrita según su documentación, pero **no se pudo probar contra Mercado Pago real** porque requiere tus credenciales. Antes de abrirlo al público, hacé una suscripción de prueba con las credenciales de prueba de Mercado Pago y verificá: que el link de pago abre, que al volver la cuenta queda "activa", que el webhook llega y que la baja funciona.
+4. **Textos legales.** `EMAIL_CONTACTO` es el email que figura en `/terminos` y `/privacidad`. `LEGAL_TITULAR`, `LEGAL_CUIT` y `LEGAL_DOMICILIO` son opcionales: si están vacíos no se muestran. Los textos de `/terminos` y `/privacidad` son un borrador: hacelos revisar por un abogado antes de publicar.
 
 ## Tecnología
 
@@ -101,4 +85,4 @@ Ordenado por impacto:
 5. **Fotos del trabajo** (antes/después) y firma del cliente.
 6. **Funcionamiento sin conexión** para sótanos y zonas sin señal.
 7. Trabajos recurrentes (abonos de mantenimiento), reportes de ingresos y exportación para el contador.
-8. Emails de aviso antes de que termine la prueba, facturación automática de la suscripción y borrado de cuenta desde la aplicación.
+8. Borrado de cuenta desde la aplicación.

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Formulario } from "@/components/formulario";
 import { registrarse } from "@/lib/acciones";
-import { DIAS_PRUEBA } from "@/lib/suscripcion";
 
 export const metadata: Metadata = { title: "Crear cuenta" };
 
@@ -10,7 +9,7 @@ export default function Registrarse() {
   return (
     <main>
       <h1 className="text-3xl font-bold tracking-tight">Creá tu cuenta</h1>
-      <p className="mt-2 mb-6 text-suave">Son 4 datos y ya podés empezar. Tenés {DIAS_PRUEBA} días gratis, sin poner tarjeta.</p>
+      <p className="mt-2 mb-6 text-suave">Son 4 datos y ya podés empezar. Es gratis.</p>
 
       <Formulario accion={registrarse} boton="Crear mi cuenta">
         <div>
