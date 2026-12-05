@@ -2,6 +2,7 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import type { InStatement } from "@libsql/client";
 import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirSesion } from "./auth";
@@ -56,7 +57,33 @@ export async function registrarse(fd: FormData): Promise<Resultado> {
     },
   ]);
   await crearSesion(usuarioId);
+  // El mail de bienvenida sale después de responder, así crear la cuenta no espera a Resend.
+  const base = await urlBase();
+  after(() => enviarEmail({ para: email, asunto: "Bienvenido a Laburo", texto: textoBienvenida(nombre, base) }));
   redirect("/inicio");
+}
+
+function textoBienvenida(nombre: string, base: string) {
+  return `¡Hola ${nombre}!
+
+Ya tenés tu cuenta de Laburo. Es gratis, sin prueba ni suscripción.
+
+Para arrancar, 3 pasos:
+
+1. Hacé tu primer presupuesto. Cargás al cliente ahí mismo y se lo mandás por WhatsApp con un toque:
+${base}/presupuestos/nuevo
+
+2. Completá los datos de tu negocio (teléfono, alias para cobrar, CUIT si tenés). Así salen en tus presupuestos:
+${base}/negocio
+
+3. Activá los avisos en el celular para enterarte al instante cuando un cliente acepta: entrá a Laburo → Más → Avisos en el celular.
+
+Tip: agregá Laburo a la pantalla de inicio de tu celular y lo abrís como una app más.
+
+Si tenés dudas, respondé este mail.
+
+Laburo
+${base}`;
 }
 
 export async function ingresar(fd: FormData): Promise<Resultado> {
