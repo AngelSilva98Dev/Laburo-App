@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BotonAccion } from "@/components/formulario";
 import { Logo } from "@/components/logo";
 import { SelectorTema } from "@/components/selector-tema";
+import { EnlaceAdmin } from "@/components/enlace-admin";
 import { BarraInferior, MenuLateral } from "@/components/navegacion";
 import { Icono } from "@/components/ui";
 import { salir } from "@/lib/acciones";
@@ -19,6 +20,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Link href="/inicio" className="mb-6 px-2 pt-1"><Logo /></Link>
         <Suspense>
           <MenuLateral />
+        </Suspense>
+        <Suspense>
+          <EnlaceAdmin />
         </Suspense>
         <div className="mb-2">
           <p className="mb-1.5 px-1 text-sm font-semibold text-suave">Apariencia</p>
