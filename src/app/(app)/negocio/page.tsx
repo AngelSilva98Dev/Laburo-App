@@ -23,7 +23,7 @@ export default async function MiNegocio() {
           </div>
           <div>
             <label htmlFor="rubro" className="etiqueta">¿A qué te dedicás? <span className="opcional">(opcional)</span></label>
-            <input id="rubro" name="rubro" maxLength={80} className="campo" defaultValue={n.rubro} placeholder="Ej: Plomería y gas" />
+            <input id="rubro" name="rubro" maxLength={80} className="campo" defaultValue={n.rubro} placeholder="Ej: Diseño gráfico, Reparaciones, Eventos" />
           </div>
           <div>
             <label htmlFor="telefono" className="etiqueta">Tu celular con WhatsApp</label>
@@ -59,7 +59,7 @@ export default async function MiNegocio() {
           </div>
           <div>
             <label htmlFor="nota_pie" className="etiqueta">Texto que va al pie <span className="opcional">(opcional)</span></label>
-            <textarea id="nota_pie" name="nota_pie" rows={3} maxLength={400} className="campo" defaultValue={n.nota_pie} placeholder="Ej: Trabajos con garantía de 6 meses. Gasista matriculado N° 1234." />
+            <textarea id="nota_pie" name="nota_pie" rows={3} maxLength={400} className="campo" defaultValue={n.nota_pie} placeholder="Ej: Trabajos con garantía de 6 meses. Precios válidos por 15 días." />
           </div>
         </div>
 

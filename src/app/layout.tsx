@@ -9,7 +9,7 @@ const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: { default: "Laburo — Presupuestos, agenda y cobros para tu trabajo", template: "%s · Laburo" },
   description:
-    "La forma más simple de organizar tu trabajo: presupuestos por WhatsApp, agenda de trabajos y cobros. Hecho para oficios y servicios de Argentina.",
+    "La forma más simple de organizar tu trabajo: presupuestos por WhatsApp, agenda de trabajos y cobros. Para cualquier persona o negocio que trabaja con presupuestos en Argentina.",
   applicationName: "Laburo",
   appleWebApp: { capable: true, title: "Laburo", statusBarStyle: "default" },
   formatDetection: { telephone: false },

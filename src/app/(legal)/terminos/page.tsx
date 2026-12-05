@@ -16,7 +16,7 @@ export default function Terminos() {
 
       <h2>1. Quiénes somos</h2>
       <p>
-        Laburo es un servicio por internet para que trabajadores de oficios y servicios organicen sus presupuestos, su agenda y sus cobros. {identificacion("El titular del servicio es")} Podés escribirnos a {TITULAR.email}.
+        Laburo es un servicio por internet para que personas y negocios que trabajan con presupuestos organicen sus presupuestos, su agenda y sus cobros. {identificacion("El titular del servicio es")} Podés escribirnos a {TITULAR.email}.
       </p>
 
       <h2>2. Aceptación</h2>

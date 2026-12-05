@@ -39,13 +39,13 @@ export default function Portada() {
         <section className="mx-auto max-w-5xl px-5 pt-8 pb-14 sm:pt-16">
           <div className="max-w-2xl">
             <p className="mb-3 inline-block rounded-full bg-marca-100 px-3 py-1 text-sm font-semibold text-marca-900">
-              Para plomeros, electricistas, gasistas, jardineros, técnicos y más
+              Para todos los que trabajan con presupuestos
             </p>
             <h1 className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
               Presupuestá, agendá y cobrá tus trabajos desde el celular.
             </h1>
             <p className="mt-4 text-xl text-suave">
-              Laburo ordena tu trabajo de todos los días. Sin planillas, sin papelitos y sin complicarte.
+              Si le pasás presupuestos a tus clientes, Laburo es para vos, sin importar a qué te dediques. Sin planillas, sin papelitos y sin complicarte.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/registrarse" className="btn btn-primario text-lg">Crear mi cuenta gratis</Link>

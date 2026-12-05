@@ -1,6 +1,6 @@
 # Laburo
 
-Plataforma de gestión para oficios y servicios a domicilio en Argentina (plomeros, electricistas, gasistas, jardineros, técnicos, fletes, limpieza…). El equivalente local a Jobber: **presupuestar, agendar y cobrar desde el celular**.
+Plataforma de gestión para cualquier persona o negocio de Argentina que trabaja con presupuestos. El equivalente local a Jobber: **presupuestar, agendar y cobrar desde el celular**.
 
 ## Qué hace hoy
 
