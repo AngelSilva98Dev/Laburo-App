@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Formulario } from "@/components/formulario";
 import { ingresar } from "@/lib/acciones";
 
-export const metadata: Metadata = { title: "Ingresar" };
+export const metadata: Metadata = {
+  title: "Ingresar",
+  description: "Entrá a tu cuenta de Laburo para ver tus presupuestos, tu agenda y tus cobros.",
+  alternates: { canonical: "/ingresar" },
+};
 
 export default function Ingresar() {
   return (

@@ -1,0 +1,20 @@
+import type { MetadataRoute } from "next";
+import { RUBROS, SITIO } from "@/lib/seo";
+
+/** Las páginas públicas, para que Google las encuentre. */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const fecha = new Date("2026-12-05");
+  return [
+    { url: SITIO, lastModified: fecha, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITIO}/como-hacer-un-presupuesto`, lastModified: fecha, changeFrequency: "monthly", priority: 0.8 },
+    ...RUBROS.map((r) => ({
+      url: `${SITIO}/para/${r.slug}`,
+      lastModified: fecha,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+    { url: `${SITIO}/registrarse`, lastModified: fecha, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${SITIO}/terminos`, lastModified: fecha, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITIO}/privacidad`, lastModified: fecha, changeFrequency: "yearly", priority: 0.2 },
+  ];
+}

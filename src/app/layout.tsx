@@ -3,15 +3,42 @@ import { Geist } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { SITIO } from "@/lib/seo";
 import { SCRIPT_TEMA } from "@/lib/tema";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
+const DESCRIPCION =
+  "App gratis para hacer presupuestos y mandarlos por WhatsApp, ordenar tu agenda de trabajos y saber quién te debe. Para independientes y pequeños negocios de Argentina.";
+
 export const metadata: Metadata = {
-  title: { default: "Laburo — Presupuestos, agenda y cobros para tu trabajo", template: "%s · Laburo" },
-  description:
-    "La forma más simple de organizar tu trabajo: presupuestos por WhatsApp, agenda de trabajos y cobros. Para cualquier persona o negocio que trabaja con presupuestos en Argentina.",
+  metadataBase: new URL(SITIO),
+  title: { default: "Laburo: app gratis para hacer presupuestos, agenda y cobros", template: "%s · Laburo" },
+  description: DESCRIPCION,
   applicationName: "Laburo",
+  keywords: [
+    "app para hacer presupuestos",
+    "presupuestos por WhatsApp",
+    "app de presupuestos gratis",
+    "modelo de presupuesto",
+    "agenda de trabajos",
+    "control de cobros",
+    "app para independientes",
+    "monotributistas",
+    "Argentina",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: "Laburo",
+    url: "/",
+    title: "Laburo: app gratis para hacer presupuestos, agenda y cobros",
+    description: DESCRIPCION,
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  // Para verificar el sitio en Google Search Console con la etiqueta HTML (variable GOOGLE_SITE_VERIFICATION en Vercel).
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   appleWebApp: { capable: true, title: "Laburo", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };

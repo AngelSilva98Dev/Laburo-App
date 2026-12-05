@@ -3,7 +3,11 @@ import Link from "next/link";
 import { Formulario } from "@/components/formulario";
 import { registrarse } from "@/lib/acciones";
 
-export const metadata: Metadata = { title: "Crear cuenta" };
+export const metadata: Metadata = {
+  title: "Crear cuenta gratis",
+  description: "Creá tu cuenta gratis en Laburo y hacé tu primer presupuesto en un minuto. Sin tarjeta y sin bajar nada.",
+  alternates: { canonical: "/registrarse" },
+};
 
 export default function Registrarse() {
   return (

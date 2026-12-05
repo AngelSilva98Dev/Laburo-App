@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Logo } from "@/components/logo";
+import { MarcoPublico, Preguntas } from "@/components/publico";
 import { Icono, type NombreIcono } from "@/components/ui";
+import { APP_LD, faqLd, jsonLd, PREGUNTAS, RUBROS, SITIO } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: { absolute: "Laburo: app gratis para hacer presupuestos, agenda y cobros" },
+  alternates: { canonical: "/" },
+};
 
 const BENEFICIOS: { icono: NombreIcono; titulo: string; texto: string }[] = [
   {
@@ -27,23 +34,29 @@ const BENEFICIOS: { icono: NombreIcono; titulo: string; texto: string }[] = [
 
 export default function Portada() {
   return (
-    <div className="bg-superficie">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
-        <Logo />
-        <Link href="/ingresar" className="btn btn-secundario btn-chico">Ingresar</Link>
-      </header>
-
-      <main>
+    <MarcoPublico>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Organization", name: "Laburo", url: SITIO, logo: `${SITIO}/icono-512.png` },
+            { "@type": "WebSite", name: "Laburo", url: SITIO, inLanguage: "es-AR" },
+            APP_LD,
+            faqLd(PREGUNTAS),
+          ],
+        })}
+      />
         <section className="mx-auto max-w-5xl px-5 pt-8 pb-14 sm:pt-16">
           <div className="max-w-2xl">
             <p className="mb-3 inline-block rounded-full bg-marca-100 px-3 py-1 text-sm font-semibold text-marca-900">
               Para independientes y pequeños negocios
             </p>
             <h1 className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
-              Presupuestá, agendá y cobrá tus trabajos desde el celular.
+              Hacé presupuestos, agendá y cobrá tus trabajos desde el celular.
             </h1>
             <p className="mt-4 text-xl text-suave">
-              Si le pasás presupuestos a tus clientes, Laburo es para vos, sin importar a qué te dediques. Sin planillas, sin papelitos y sin complicarte.
+              Laburo es la app gratis para mandar presupuestos por WhatsApp, ordenar tu agenda y saber quién te debe. Si le pasás presupuestos a tus clientes, es para vos, sin importar a qué te dediques. Sin planillas, sin papelitos y sin complicarte.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/registrarse" className="btn btn-primario text-lg">Crear mi cuenta gratis</Link>
@@ -91,15 +104,39 @@ export default function Portada() {
             <Link href="/registrarse" className="btn btn-primario w-full text-lg sm:w-auto">Empezar ahora</Link>
           </div>
         </section>
-      </main>
 
-      <footer className="border-t border-slate-200 px-5 py-8 text-center text-suave">
-        <nav aria-label="Información legal" className="mb-3 flex flex-wrap justify-center gap-x-6 gap-y-1">
-          <Link href="/terminos" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Términos y condiciones</Link>
-          <Link href="/privacidad" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Política de privacidad</Link>
-        </nav>
-        Laburo · Hecho en Argentina
-      </footer>
-    </div>
+        <section className="bg-fondo">
+          <div className="mx-auto max-w-5xl px-5 py-14">
+            <h2 className="text-2xl font-bold sm:text-3xl">Para cualquier rubro que trabaje con presupuestos</h2>
+            <p className="mt-2 text-suave">Oficios, profesionales independientes, freelancers y pequeños negocios. Mirá cómo lo usan:</p>
+            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {RUBROS.map((r) => (
+                <li key={r.slug}>
+                  <Link href={`/para/${r.slug}`} className="tarjeta flex min-h-14 items-center justify-between gap-2 p-4 font-semibold transition hover:border-marca-200">
+                    {r.plural.charAt(0).toUpperCase() + r.plural.slice(1)}
+                    <Icono n="derecha" className="size-5 shrink-0 text-marca-700" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6">
+              ¿Es tu primer presupuesto?{" "}
+              <Link href="/como-hacer-un-presupuesto" className="font-semibold text-marca-700 underline underline-offset-2">
+                Mirá cómo hacer un presupuesto, con un modelo listo para usar
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-3xl px-5 py-14">
+          <h2 className="text-2xl font-bold sm:text-3xl">Preguntas frecuentes</h2>
+          <Preguntas preguntas={PREGUNTAS} />
+          <div className="mt-10 text-center">
+            <Link href="/registrarse" className="btn btn-primario w-full text-lg sm:w-auto">Crear mi cuenta gratis</Link>
+          </div>
+        </section>
+
+    </MarcoPublico>
   );
 }

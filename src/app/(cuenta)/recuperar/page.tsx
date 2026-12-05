@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Formulario } from "@/components/formulario";
 import { pedirRecuperacion } from "@/lib/acciones";
 
-export const metadata: Metadata = { title: "Recuperar contraseña" };
+export const metadata: Metadata = { title: "Recuperar contraseña", robots: { index: false, follow: true } };
 
 export default function Recuperar() {
   return (
