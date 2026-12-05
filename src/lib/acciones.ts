@@ -551,7 +551,7 @@ export async function probarAvisos() {
 /** Al tocar "Recordarle por WhatsApp" queda anotado que hoy se le recordó. */
 export async function marcarRecordado(id: string) {
   const { negocio } = await requerirSesion();
-  await ejecutar("UPDATE documentos SET ultimo_recordatorio = ? WHERE id = ? AND negocio_id = ? AND tipo = 'cobro'", [
+  await ejecutar("UPDATE documentos SET ultimo_recordatorio = ? WHERE id = ? AND negocio_id = ?", [
     hoyISO(),
     id,
     negocio.id,

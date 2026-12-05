@@ -1,4 +1,5 @@
 import { fila, filas } from "./db";
+import { sumarDias } from "./formato";
 
 /** Consultas de lectura. Todas filtran por negocio: nadie ve datos de otro. */
 
@@ -177,6 +178,16 @@ export function trabajoDePresupuesto(negocioId: string, presupuestoId: string) {
     "SELECT id FROM trabajos WHERE negocio_id = ? AND presupuesto_id = ?",
     [negocioId, presupuestoId],
   );
+}
+
+/** Días sin respuesta a partir de los cuales conviene escribirle al cliente. */
+export const DIAS_SEGUIMIENTO = 3;
+
+/** Presupuestos mandados hace 3 días o más que el cliente todavía no aceptó ni rechazó, del más viejo al más nuevo. */
+export async function presupuestosSinRespuesta(negocioId: string, hoy: string) {
+  const limite = sumarDias(hoy, -DIAS_SEGUIMIENTO);
+  const docs = await listarDocs(negocioId, "presupuesto");
+  return docs.filter((d) => d.estado === "enviado" && d.fecha <= limite).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
 /** Cobros con saldo y fecha de pago vencida, del más viejo al más nuevo. */

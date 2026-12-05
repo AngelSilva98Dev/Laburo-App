@@ -161,6 +161,12 @@ export function diasEntre(desde: string, hasta: string) {
   return Math.round((aFecha(hasta).getTime() - aFecha(desde).getTime()) / 86400_000);
 }
 
+/** Mensaje de WhatsApp para preguntarle al cliente, sin presionar, si vio el presupuesto. */
+export function mensajeSeguimiento(d: { titulo: string; cliente_nombre: string }, negocio: string, url: string) {
+  const nombre = d.cliente_nombre.split(" ")[0];
+  return `Hola ${nombre}! ¿Cómo estás? Te escribo de ${negocio} por el presupuesto de "${d.titulo}" que te pasé hace unos días. ¿Pudiste verlo? Si tenés alguna duda o querés ajustar algo, decime y lo vemos.\n\nAcá lo tenés de nuevo (lo podés aceptar desde el link):\n${url}`;
+}
+
 /** Mensaje de WhatsApp para mandar un cobro, o para recordarlo con buena onda si está atrasado. */
 export function mensajeCobro(
   d: { titulo: string; total: number; pagado: number; moneda: string; vence: string | null; cliente_nombre: string },

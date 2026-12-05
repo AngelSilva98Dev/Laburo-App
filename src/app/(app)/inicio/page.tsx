@@ -7,7 +7,7 @@ import { Icono, TituloSeccion, type NombreIcono } from "@/components/ui";
 import { abrirAviso, marcarAvisosVistos } from "@/lib/acciones";
 import { requerirSesion } from "@/lib/auth";
 import { avisosSinLeer, clavesPush } from "@/lib/avisos";
-import { cobrosAtrasados, resumen, trabajosEntre } from "@/lib/datos";
+import { cobrosAtrasados, presupuestosSinRespuesta, resumen, trabajosEntre } from "@/lib/datos";
 import { dinero, fechaLarga, hoyISO, sumarDias } from "@/lib/formato";
 import { cobradoPorMes } from "@/lib/numeros";
 
@@ -23,16 +23,18 @@ const ATAJOS: { href: string; texto: string; icono: NombreIcono }[] = [
 export default async function Inicio() {
   const { usuario, negocio } = await requerirSesion();
   const hoy = hoyISO();
-  const [r, proximos, avisos, claves, atrasados, esteMes] = await Promise.all([
+  const [r, proximos, avisos, claves, atrasados, esteMes, sinRespuesta] = await Promise.all([
     resumen(negocio.id),
     trabajosEntre(negocio.id, hoy, sumarDias(hoy, 1)),
     avisosSinLeer(negocio.id),
     clavesPush(),
     cobrosAtrasados(negocio.id, hoy),
     cobradoPorMes(negocio.id, hoy.slice(0, 7)),
+    presupuestosSinRespuesta(negocio.id, hoy),
   ]);
   const cobradoMes = esteMes.find((f) => f.moneda === "ARS")?.total ?? 0;
   const sinRecordarHoy = atrasados.filter((d) => d.ultimo_recordatorio !== hoy);
+  const paraInsistir = sinRespuesta.filter((d) => d.ultimo_recordatorio !== hoy);
   const deHoy = proximos.filter((t) => t.fecha === hoy && t.estado !== "cancelado");
   const deManiana = proximos.filter((t) => t.fecha !== hoy && t.estado !== "cancelado");
   const pesos = r.porCobrar.find((p) => p.moneda === "ARS");
@@ -67,11 +69,15 @@ export default async function Inicio() {
                   <button type="submit" className="fila w-full cursor-pointer text-left">
                     <span
                       className={`grid size-11 shrink-0 place-items-center rounded-full ${
-                        a.tipo === "rechazado" ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-900"
+                        a.tipo === "rechazado"
+                          ? "bg-red-100 text-red-800"
+                          : a.tipo === "seguimiento"
+                            ? "bg-amber-100 text-amber-900"
+                            : "bg-emerald-100 text-emerald-900"
                       }`}
                       aria-hidden="true"
                     >
-                      <Icono n={a.tipo === "pago" ? "cobro" : a.tipo === "rechazado" ? "presupuesto" : "check"} />
+                      <Icono n={a.tipo === "pago" ? "cobro" : a.tipo === "rechazado" || a.tipo === "seguimiento" ? "presupuesto" : "check"} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{a.titulo.replace(/^\P{L}+/u, "")}</span>
@@ -125,6 +131,28 @@ export default async function Inicio() {
               {sinRecordarHoy.length === 1 ? "1 cliente se atrasó con el pago" : `${sinRecordarHoy.length} clientes se atrasaron con el pago`}
             </strong>
             <span className="text-sm">Recordales por WhatsApp con un toque.</span>
+          </span>
+          <Icono n="derecha" className="size-5" />
+        </Link>
+      )}
+
+      {paraInsistir.length > 0 && (
+        <Link
+          href="/presupuestos/sin-respuesta"
+          className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-amber-950"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-amber-100">
+            <Icono n="presupuesto" />
+          </span>
+          <span className="flex-1">
+            <strong className="block">
+              {paraInsistir.length === 1
+                ? `${paraInsistir[0].cliente_nombre.split(" ")[0]} no respondió tu presupuesto`
+                : `${paraInsistir.length} clientes no respondieron tu presupuesto`}
+            </strong>
+            <span className="text-sm">
+              Pasaron unos días. {paraInsistir.length === 1 ? "Escribile" : "Escribiles"} por WhatsApp con un toque.
+            </span>
           </span>
           <Icono n="derecha" className="size-5" />
         </Link>
