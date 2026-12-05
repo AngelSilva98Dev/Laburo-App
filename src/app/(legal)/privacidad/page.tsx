@@ -68,8 +68,9 @@ export default function Privacidad() {
         La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.
       </p>
 
-      <h2>9. Cookies</h2>
+      <h2>9. Cookies y estadísticas</h2>
       <p>Usamos una sola cookie, necesaria para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento.</p>
+      <p>Para saber cuánta gente visita el sitio usamos estadísticas anónimas de Vercel, que no usan cookies ni identifican a nadie (por ejemplo: cantidad de visitas, páginas vistas, país y tipo de dispositivo). También anotamos la fecha en que usaste Laburo por última vez.</p>
 
       <h2>10. Cambios</h2>
       <p>Si cambiamos esta política de forma importante, te avisamos por email o dentro del servicio antes de que rija.</p>

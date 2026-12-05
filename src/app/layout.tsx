@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SCRIPT_TEMA } from "@/lib/tema";
 
@@ -28,6 +29,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es-AR" className={`${geist.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full font-sans">
         {children}
+        {/* Cuenta visitas sin cookies (Vercel Web Analytics). Fuera de Vercel no hace nada. */}
+        <Analytics />
         {/* Pone claro u oscuro antes de que se vea la página, para que no parpadee. */}
         <Script id="tema" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </body>

@@ -10,7 +10,6 @@ import { enviarEmail } from "./email";
 import { MAX_BYTES_FOTO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
 import { urlBase } from "./url";
 import { ejecutar, fila, lote, nuevoId } from "./db";
-import { cargarDatosDeEjemplo } from "./demo";
 import { calcularTotales, dinero, esFechaISO, hoyISO, MEDIOS_PAGO, CONDICIONES_IVA } from "./formato";
 
 /** Lo que devuelve una acción cuando hay algo para avisarle a la persona. */
@@ -84,26 +83,6 @@ export async function ingresar(fd: FormData): Promise<Resultado> {
 export async function salir() {
   await cerrarSesion();
   redirect("/");
-}
-
-/** Crea una cuenta de prueba con datos de ejemplo, para mirar sin compromiso. */
-export async function entrarDemo() {
-  const negocioId = nuevoId();
-  const usuarioId = nuevoId();
-  await lote([
-    {
-      sql: `INSERT INTO negocios (id, nombre, rubro, telefono, direccion, cuit, alias, validez_dias)
-            VALUES (?, 'Instalaciones Rivera', 'Plomería y gas', '11 5555 0199', 'Av. Rivadavia 6800, CABA', '20-12345678-9', 'rivera.instalaciones', 7)`,
-      args: [negocioId],
-    },
-    {
-      sql: "INSERT INTO usuarios (id, negocio_id, email, nombre, clave) VALUES (?, ?, ?, 'Martín', ?)",
-      args: [usuarioId, negocioId, `demo-${usuarioId}@ejemplo.laburo`, cifrarClave(randomBytes(16).toString("hex"))],
-    },
-  ]);
-  await cargarDatosDeEjemplo(negocioId);
-  await crearSesion(usuarioId);
-  redirect("/inicio");
 }
 
 /* ───────────── Recuperar contraseña ───────────── */

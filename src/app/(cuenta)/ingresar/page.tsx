@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BotonAccion, Formulario } from "@/components/formulario";
-import { entrarDemo, ingresar } from "@/lib/acciones";
+import { Formulario } from "@/components/formulario";
+import { ingresar } from "@/lib/acciones";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
@@ -29,9 +29,6 @@ export default function Ingresar() {
         ¿Todavía no tenés cuenta?{" "}
         <Link href="/registrarse" className="font-semibold text-marca-700 underline underline-offset-2">Creala gratis</Link>
       </p>
-      <form action={entrarDemo} className="mt-4">
-        <BotonAccion className="btn btn-secundario w-full">Probar con datos de ejemplo</BotonAccion>
-      </form>
     </main>
   );
 }

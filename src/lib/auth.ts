@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { redirect } from "next/navigation";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { ejecutar, fila } from "./db";
@@ -73,6 +73,13 @@ export async function requerirSesion(): Promise<Sesion> {
   await connection();
   const s = await sesionActual();
   if (!s) redirect("/ingresar");
+  // Anota cuándo usó la app por última vez (como mucho una vez por hora), para el panel de /admin.
+  after(() =>
+    ejecutar(
+      "UPDATE usuarios SET ultimo_uso = datetime('now') WHERE id = ? AND COALESCE(ultimo_uso, '') < datetime('now', '-1 hour')",
+      [s.usuario.id],
+    ).catch(() => {}),
+  );
   return s;
 }
 

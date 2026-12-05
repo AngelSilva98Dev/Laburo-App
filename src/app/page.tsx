@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { BotonAccion } from "@/components/formulario";
 import { Logo } from "@/components/logo";
 import { Icono, type NombreIcono } from "@/components/ui";
-import { entrarDemo } from "@/lib/acciones";
 
 const BENEFICIOS: { icono: NombreIcono; titulo: string; texto: string }[] = [
   {
@@ -39,7 +37,7 @@ export default function Portada() {
         <section className="mx-auto max-w-5xl px-5 pt-8 pb-14 sm:pt-16">
           <div className="max-w-2xl">
             <p className="mb-3 inline-block rounded-full bg-marca-100 px-3 py-1 text-sm font-semibold text-marca-900">
-              Para todos los que trabajan con presupuestos
+              Para independientes y pequeños negocios
             </p>
             <h1 className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
               Presupuestá, agendá y cobrá tus trabajos desde el celular.
@@ -49,9 +47,7 @@ export default function Portada() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/registrarse" className="btn btn-primario text-lg">Crear mi cuenta gratis</Link>
-              <form action={entrarDemo} className="contents">
-                <BotonAccion className="btn btn-secundario text-lg">Probar con datos de ejemplo</BotonAccion>
-              </form>
+              <Link href="/ingresar" className="btn btn-secundario text-lg">Ya tengo cuenta</Link>
             </div>
             <p className="mt-3 text-suave">Sin tarjeta y sin letra chica.</p>
           </div>

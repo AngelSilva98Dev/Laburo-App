@@ -18,7 +18,7 @@ export default function Registrarse() {
         </div>
         <div>
           <label htmlFor="negocio" className="etiqueta">Nombre de tu negocio</label>
-          <input id="negocio" name="negocio" autoComplete="organization" required maxLength={80} className="campo" placeholder="Ej: Instalaciones Rivera" />
+          <input id="negocio" name="negocio" autoComplete="organization" required maxLength={80} className="campo" placeholder="Ej: Estudio Gómez" />
           <p className="ayuda">Así lo van a ver tus clientes en los presupuestos. Si trabajás solo, poné tu nombre.</p>
         </div>
         <div>

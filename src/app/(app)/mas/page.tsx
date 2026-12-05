@@ -5,6 +5,7 @@ import { BotonAccion } from "@/components/formulario";
 import { SelectorTema } from "@/components/selector-tema";
 import { Encabezado, Icono, TituloSeccion, type NombreIcono } from "@/components/ui";
 import { salir } from "@/lib/acciones";
+import { esAdmin } from "@/lib/admin";
 import { requerirSesion } from "@/lib/auth";
 import { clavesPush } from "@/lib/avisos";
 
@@ -18,13 +19,16 @@ const OPCIONES: { href: string; texto: string; detalle: string; icono: NombreIco
 ];
 
 export default async function Mas() {
-  await requerirSesion();
+  const { usuario } = await requerirSesion();
   const claves = await clavesPush();
+  const opciones = esAdmin(usuario.email)
+    ? [...OPCIONES, { href: "/admin", texto: "Panel de Laburo", detalle: "Cuánta gente se registró y si la usa (solo lo ves vos)", icono: "subir" as NombreIcono }]
+    : OPCIONES;
   return (
     <>
       <Encabezado titulo="Más opciones" />
       <ul className="lista">
-        {OPCIONES.map((o) => (
+        {opciones.map((o) => (
           <li key={o.href}>
             <Link href={o.href} className="fila">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-marca-100 text-marca-700">
