@@ -20,6 +20,12 @@ export type Negocio = {
   /** "" (nunca se suscribió), pendiente, activa, pausada o cancelada. */
   suscripcion_estado: string;
   suscripcion_id: string;
+  /** Perfil público: dirección (laburoapp.com.ar/perfil/<slug>), si está publicado y qué muestra. */
+  perfil_slug: string;
+  perfil_activo: number;
+  perfil_descripcion: string;
+  perfil_zona: string;
+  perfil_fotos: number;
 };
 
 export type Cliente = {

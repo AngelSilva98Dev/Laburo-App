@@ -11,6 +11,7 @@ import { avisar, avisoDePrueba } from "./avisos";
 import { CLIENTE_EJEMPLO } from "./datos";
 import { enviarEmail, textoBienvenida } from "./email";
 import { MAX_BYTES_FOTO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
+import { SLUG_VALIDO } from "./perfil";
 import { urlBase } from "./url";
 import { ejecutar, fila, lote, nuevoId } from "./db";
 import { calcularTotales, dinero, esFechaISO, hoyISO, MEDIOS_PAGO, CONDICIONES_IVA, sumarDias } from "./formato";
@@ -171,6 +172,27 @@ export async function guardarNegocio(fd: FormData): Promise<Resultado> {
   );
   actualizar();
   return { ok: "Listo, guardamos los datos de tu negocio." };
+}
+
+/** Arma, cambia, publica o despublica el perfil público del trabajador. */
+export async function guardarPerfil(fd: FormData): Promise<Resultado> {
+  const { negocio } = await requerirSesion();
+  const activo = fd.get("activo") === "1";
+  const slug = texto(fd, "slug", 40).toLowerCase();
+  if (!SLUG_VALIDO.test(slug)) {
+    return { error: "La dirección de tu perfil tiene que tener entre 3 y 40 letras, números o guiones (sin espacios ni acentos)." };
+  }
+  const ocupado = await fila("SELECT 1 AS x FROM negocios WHERE perfil_slug = ? AND id != ?", [slug, negocio.id]);
+  if (ocupado) return { error: `La dirección «${slug}» ya la usa otra persona. Probá agregándole tu zona o tu nombre.` };
+  if (activo && !negocio.telefono) {
+    return { error: "Para publicar tu perfil, primero cargá tu WhatsApp en «Mi negocio»: es por donde te van a escribir." };
+  }
+  await ejecutar(
+    "UPDATE negocios SET perfil_slug = ?, perfil_activo = ?, perfil_descripcion = ?, perfil_zona = ?, perfil_fotos = ? WHERE id = ?",
+    [slug, activo ? 1 : 0, texto(fd, "descripcion", 600), texto(fd, "zona", 80), fd.get("fotos") === "1" ? 1 : 0, negocio.id],
+  );
+  actualizar();
+  return { ok: activo ? "¡Listo! Tu perfil ya está publicado." : "Guardado. Tu perfil no está publicado: nadie lo puede ver." };
 }
 
 /* ───────────── Clientes ───────────── */

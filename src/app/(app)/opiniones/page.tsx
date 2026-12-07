@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BotonAccion } from "@/components/formulario";
-import { Encabezado, Vacio } from "@/components/ui";
+import Link from "next/link";
+import { Encabezado, Icono, Vacio } from "@/components/ui";
 import { cambiarOpinionOculta } from "@/lib/acciones";
 import { requerirSesion } from "@/lib/auth";
 import { marcarVistos } from "@/lib/avisos";
@@ -37,6 +38,14 @@ export default async function Opiniones() {
               <p className="text-suave">{r.cantidad === 1 ? "1 opinión" : `${r.cantidad} opiniones`} a la vista de tus clientes</p>
             </div>
           </div>}
+          <Link href="/mi-perfil" className="tarjeta mt-4 flex items-center gap-3 hover:bg-slate-50">
+            <Icono n="ojo" className="text-marca-700" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{negocio.perfil_activo ? "Mirá tus opiniones en tu perfil público" : "Mostrá tus opiniones en un perfil público"}</span>
+              <span className="block text-sm text-suave">Una página para compartir en WhatsApp o Instagram y conseguir clientes nuevos.</span>
+            </span>
+            <Icono n="derecha" className="size-5 text-slate-400" />
+          </Link>
           <ul className="lista mt-4">
             {lista.map((o) => (
               <li key={o.id} className={`flex items-start gap-3 px-4 py-3 ${o.oculta ? "opacity-60" : ""}`}>

@@ -194,6 +194,13 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["opiniones", "oculta", "INTEGER DEFAULT 0"],
   // 1 si la opinión salió desde una conexión que usa el dueño del negocio: queda oculta y no se puede mostrar.
   ["opiniones", "sospechosa", "INTEGER DEFAULT 0"],
+  // Perfil público (laburoapp.com.ar/perfil/<perfil_slug>): lo arma y lo publica el trabajador si quiere.
+  ["negocios", "perfil_slug", "TEXT DEFAULT ''"],
+  ["negocios", "perfil_activo", "INTEGER DEFAULT 0"],
+  ["negocios", "perfil_descripcion", "TEXT DEFAULT ''"],
+  ["negocios", "perfil_zona", "TEXT DEFAULT ''"],
+  // 1 si eligió mostrar las fotos de "después" de sus trabajos en el perfil.
+  ["negocios", "perfil_fotos", "INTEGER DEFAULT 0"],
 ];
 
 async function preparar(c: Client) {
@@ -204,6 +211,8 @@ async function preparar(c: Client) {
       await c.execute(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${definicion}`);
     }
   }
+  // Índices sobre columnas nuevas: van después de crearlas.
+  await c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_negocios_perfil ON negocios(perfil_slug) WHERE perfil_slug != ''");
 }
 
 function cliente(): Client {
