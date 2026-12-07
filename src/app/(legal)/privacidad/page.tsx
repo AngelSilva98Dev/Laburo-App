@@ -20,7 +20,7 @@ export default function Privacidad() {
 
       <h2>2. Qué datos guardamos</h2>
       <ul>
-        <li><strong>De tu cuenta:</strong> tu nombre, tu email y tu contraseña (guardada cifrada: nadie puede leerla, ni nosotros).</li>
+        <li><strong>De tu cuenta:</strong> tu nombre, tu email y tu contraseña (guardada cifrada: nadie puede leerla, ni nosotros). Si entrás con Google, Google nos pasa solo tu nombre, tu email y un identificador de tu cuenta; no vemos tu contraseña de Google ni nada más de tu cuenta.</li>
         <li><strong>De tu negocio:</strong> nombre, teléfono, dirección, CUIT, condición frente al IVA, alias o CVU y link de pago, si los cargás.</li>
         <li><strong>De tus clientes:</strong> los datos que vos cargues (nombre, teléfono, dirección, email, CUIT o DNI, notas) y los presupuestos, trabajos, cobros y pagos relacionados.</li>
         <li><strong>De uso:</strong> una cookie de sesión para mantenerte conectado y registros técnicos básicos para la seguridad del servicio.</li>

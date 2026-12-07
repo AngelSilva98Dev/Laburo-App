@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [
         "/inicio", "/agenda", "/clientes", "/presupuestos", "/cobros", "/trabajos", "/precios", "/numeros",
-        "/negocio", "/mas", "/ayuda", "/admin", "/p/", "/fotos/", "/exportar", "/tareas/", "/restablecer/",
+        "/negocio", "/mas", "/ayuda", "/admin", "/p/", "/fotos/", "/exportar", "/tareas/", "/restablecer/", "/auth/",
       ],
     },
     sitemap: `${SITIO}/sitemap.xml`,

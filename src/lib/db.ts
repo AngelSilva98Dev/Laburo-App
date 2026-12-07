@@ -172,6 +172,8 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["documentos", "aviso_seguimiento", "INTEGER DEFAULT 0"],
   // Última vez que la persona usó la app (se actualiza como mucho una vez por hora).
   ["usuarios", "ultimo_uso", "TEXT DEFAULT ''"],
+  // Identificador de la cuenta de Google con la que entra (vacío si entra solo con email y contraseña).
+  ["usuarios", "google_id", "TEXT DEFAULT ''"],
 ];
 
 async function preparar(c: Client) {

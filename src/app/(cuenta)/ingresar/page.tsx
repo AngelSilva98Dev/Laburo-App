@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BotonGoogle } from "@/components/boton-google";
 import { Formulario } from "@/components/formulario";
 import { ingresar } from "@/lib/acciones";
 
@@ -13,7 +14,9 @@ export default function Ingresar() {
   return (
     <main>
       <h1 className="text-3xl font-bold tracking-tight">Ingresar</h1>
-      <p className="mt-2 mb-6 text-suave">Entrá con el email y la contraseña de tu cuenta.</p>
+      <p className="mt-2 mb-6 text-suave">Entrá con Google o con el email y la contraseña de tu cuenta.</p>
+
+      <BotonGoogle desde="ingresar" />
 
       <Formulario accion={ingresar} boton="Ingresar">
         <div>

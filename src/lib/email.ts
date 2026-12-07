@@ -28,3 +28,27 @@ export async function enviarEmail({ para, asunto, texto }: { para: string; asunt
   if (!r.ok) console.error(`[Email] Resend respondió ${r.status}: ${(await r.text()).slice(0, 300)}`);
   return r.ok;
 }
+
+/** Mail de bienvenida al crear la cuenta (con email o con Google). */
+export function textoBienvenida(nombre: string, base: string) {
+  return `¡Hola ${nombre}!
+
+Ya tenés tu cuenta de Laburo. Es gratis, sin prueba ni suscripción.
+
+Para arrancar, 3 pasos:
+
+1. Hacé tu primer presupuesto. Cargás al cliente ahí mismo y se lo mandás por WhatsApp con un toque:
+${base}/presupuestos/nuevo
+
+2. Completá los datos de tu negocio (teléfono, alias para cobrar, CUIT si tenés). Así salen en tus presupuestos:
+${base}/negocio
+
+3. Activá los avisos en el celular para enterarte al instante cuando un cliente acepta: entrá a Laburo → Más → Avisos en el celular.
+
+Tip: agregá Laburo a la pantalla de inicio de tu celular y lo abrís como una app más.
+
+Si tenés dudas, respondé este mail.
+
+Laburo
+${base}`;
+}

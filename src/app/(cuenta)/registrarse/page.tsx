@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BotonGoogle } from "@/components/boton-google";
 import { Formulario } from "@/components/formulario";
 import { registrarse } from "@/lib/acciones";
 
@@ -14,6 +15,15 @@ export default function Registrarse() {
     <main>
       <h1 className="text-3xl font-bold tracking-tight">Creá tu cuenta</h1>
       <p className="mt-2 mb-6 text-suave">Son 4 datos y ya podés empezar. Es gratis.</p>
+
+      <BotonGoogle desde="registrarse">
+        <p className="mt-2 text-sm text-suave">
+          Al continuar con Google aceptás los{" "}
+          <Link href="/terminos" target="_blank" className="font-semibold text-marca-700 underline underline-offset-2">Términos y condiciones</Link>{" "}
+          y la{" "}
+          <Link href="/privacidad" target="_blank" className="font-semibold text-marca-700 underline underline-offset-2">Política de privacidad</Link>.
+        </p>
+      </BotonGoogle>
 
       <Formulario accion={registrarse} boton="Crear mi cuenta">
         <div>
