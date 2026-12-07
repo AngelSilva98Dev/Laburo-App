@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { avisar } from "@/lib/avisos";
 import { ejecutar, filas } from "@/lib/db";
-import { DIAS_SEGUIMIENTO } from "@/lib/datos";
+import { CLIENTE_EJEMPLO, DIAS_SEGUIMIENTO } from "@/lib/datos";
 import { hoyISO, sumarDias } from "@/lib/formato";
 
 /**
@@ -21,9 +21,9 @@ export async function GET(request: Request) {
     `SELECT d.id, d.negocio_id, c.nombre AS cliente, d.titulo
      FROM documentos d JOIN clientes c ON c.id = d.cliente_id
      WHERE d.tipo = 'presupuesto' AND d.estado = 'enviado' AND COALESCE(d.aviso_seguimiento, 0) = 0
-       AND d.fecha <= ? AND d.fecha >= ?
+       AND d.fecha <= ? AND d.fecha >= ? AND c.nombre != ?
      ORDER BY d.fecha`,
-    [sumarDias(hoy, -DIAS_SEGUIMIENTO), sumarDias(hoy, -30)],
+    [sumarDias(hoy, -DIAS_SEGUIMIENTO), sumarDias(hoy, -30), CLIENTE_EJEMPLO],
   );
 
   const porNegocio = new Map<string, typeof docs>();

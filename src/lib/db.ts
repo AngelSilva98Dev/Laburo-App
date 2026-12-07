@@ -152,6 +152,16 @@ CREATE TABLE IF NOT EXISTS fotos (
   creado TEXT DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_fotos_trabajo ON fotos(trabajo_id, etapa, creado);
+CREATE TABLE IF NOT EXISTS opiniones (
+  id TEXT PRIMARY KEY,
+  negocio_id TEXT NOT NULL REFERENCES negocios(id),
+  doc_id TEXT NOT NULL UNIQUE,
+  nombre TEXT NOT NULL DEFAULT '',
+  estrellas INTEGER NOT NULL,
+  comentario TEXT DEFAULT '',
+  creado TEXT DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_opiniones_negocio ON opiniones(negocio_id, creado);
 CREATE TABLE IF NOT EXISTS ajustes (
   clave TEXT PRIMARY KEY,
   valor TEXT NOT NULL
@@ -174,6 +184,8 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["usuarios", "ultimo_uso", "TEXT DEFAULT ''"],
   // Identificador de la cuenta de Google con la que entra (vacío si entra solo con email y contraseña).
   ["usuarios", "google_id", "TEXT DEFAULT ''"],
+  // 1 si el trabajador ocultó esa opinión: no se muestra a otros clientes (la sigue viendo él).
+  ["opiniones", "oculta", "INTEGER DEFAULT 0"],
 ];
 
 async function preparar(c: Client) {

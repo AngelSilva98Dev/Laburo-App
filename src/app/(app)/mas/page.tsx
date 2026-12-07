@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Más" };
 
 const OPCIONES: { href: string; texto: string; detalle: string; icono: NombreIcono }[] = [
   { href: "/numeros", texto: "Cuánto gané", detalle: "Lo que cobraste este mes y cómo te pagaron", icono: "subir" },
+  { href: "/opiniones", texto: "Opiniones de clientes", detalle: "Lo que dicen de tu trabajo", icono: "estrella" },
   { href: "/precios", texto: "Lista de precios", detalle: "Tus servicios y materiales, y cómo actualizarlos", icono: "precios" },
   { href: "/negocio", texto: "Mi negocio", detalle: "Tus datos, tu alias para cobrar y tu CUIT", icono: "negocio" },
   { href: "/ayuda", texto: "Ayuda", detalle: "Cómo usar Laburo, paso a paso", icono: "ayuda" },

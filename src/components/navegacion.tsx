@@ -17,6 +17,7 @@ const PRINCIPALES: Item[] = [
 
 const SECUNDARIAS: Item[] = [
   { href: "/numeros", texto: "Cuánto gané", icono: "subir" },
+  { href: "/opiniones", texto: "Opiniones", icono: "estrella" },
   { href: "/precios", texto: "Lista de precios", icono: "precios" },
   { href: "/negocio", texto: "Mi negocio", icono: "negocio" },
   { href: "/ayuda", texto: "Ayuda", icono: "ayuda" },

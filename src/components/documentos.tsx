@@ -12,6 +12,7 @@ import {
 import { requerirSesion } from "@/lib/auth";
 import { marcarVistos } from "@/lib/avisos";
 import {
+  CLIENTE_EJEMPLO,
   cobroExistente,
   lineasDe,
   listarClientes,
@@ -36,6 +37,7 @@ import {
   numeroDoc,
   sumarDias,
 } from "@/lib/formato";
+import { estrellas, opinionDeDoc } from "@/lib/opiniones";
 import { EditorLineas } from "./editor-lineas";
 import { BotonAccion, BotonWhatsApp, Formulario, SelectorCliente } from "./formulario";
 import { Chip, Dato, Encabezado, Icono, TituloSeccion, Vacio } from "./ui";
@@ -329,7 +331,11 @@ export async function DetalleDoc({ tipo, id }: { tipo: Tipo; id: string }) {
   const h = await headers();
   const origen = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
   const urlPublica = `${origen}/p/${doc.token}`;
-  const [lineas, pagos] = await Promise.all([lineasDe(doc.id), tipo === "cobro" ? pagosDe(doc.id) : []]);
+  const [lineas, pagos, opinion] = await Promise.all([
+    lineasDe(doc.id),
+    tipo === "cobro" ? pagosDe(doc.id) : [],
+    tipo === "cobro" ? opinionDeDoc(doc.id) : null,
+  ]);
   const estado = estadoDoc(doc, hoy);
   const saldo = Math.max(doc.total - doc.pagado, 0);
   const cobrado = tipo === "cobro" && saldo <= 0.005;
@@ -348,6 +354,13 @@ export async function DetalleDoc({ tipo, id }: { tipo: Tipo; id: string }) {
       : [null, null];
 
   const abierto = tipo === "presupuesto" && (doc.estado === "borrador" || doc.estado === "enviado");
+  const esEjemplo = tipo === "presupuesto" && doc.cliente_nombre === CLIENTE_EJEMPLO;
+  // Cuando ya pagó todo, se le pide su opinión: le llega el mismo link, que abre directo en "¿Cómo te fue?".
+  const pedirOpinion = linkWhatsApp(
+    doc.cliente_telefono,
+    `Hola ${primerNombre}! Gracias por confiar en ${negocio.nombre} 🙌 ¿Me dejarías tu opinión del trabajo? Es un minuto y me ayuda un montón:
+${urlPublica}#opinion`,
+  );
 
   return (
     <>
@@ -357,6 +370,16 @@ export async function DetalleDoc({ tipo, id }: { tipo: Tipo; id: string }) {
       >
         <Chip estado={estado} />
       </Encabezado>
+
+      {esEjemplo && (
+        <div className="mb-4 rounded-2xl border-2 border-marca-200 bg-marca-50 p-4 text-marca-900">
+          <p className="font-bold">Este es un presupuesto de ejemplo</p>
+          <p className="mt-1">
+            Tocá <strong>«Ver como lo ve el cliente»</strong> (más abajo) para ver lo que le llega a tu cliente: puede aceptarlo con un toque.
+            {doc.cliente_telefono ? " O mandátelo a vos por WhatsApp para probarlo en el celular." : ""} Cuando quieras, lo editás o lo borrás.
+          </p>
+        </div>
+      )}
 
       <div className="tarjeta">
         <p className="text-xl font-bold">{doc.titulo}</p>
@@ -463,6 +486,22 @@ export async function DetalleDoc({ tipo, id }: { tipo: Tipo; id: string }) {
           </>
         )}
       </div>
+
+      {tipo === "cobro" && cobrado && (
+        <div className="mt-4">
+          {opinion ? (
+            <div className="tarjeta">
+              <p className="font-semibold">Opinión de {primerNombre}</p>
+              <p className="text-2xl text-amber-500" aria-label={`${opinion.estrellas} de 5`}>{estrellas(opinion.estrellas)}</p>
+              {opinion.comentario && <p className="mt-1 whitespace-pre-line">“{opinion.comentario}”</p>}
+            </div>
+          ) : (
+            <a href={pedirOpinion} target="_blank" rel="noopener noreferrer" className="btn btn-wa w-full">
+              <Icono n="estrella" /> Pedirle su opinión por WhatsApp
+            </a>
+          )}
+        </div>
+      )}
 
       {pagos.length > 0 && (
         <>

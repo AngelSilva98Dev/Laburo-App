@@ -7,11 +7,12 @@ import { redirect } from "next/navigation";
 import type { InStatement } from "@libsql/client";
 import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirSesion } from "./auth";
 import { avisar, avisoDePrueba } from "./avisos";
+import { CLIENTE_EJEMPLO } from "./datos";
 import { enviarEmail, textoBienvenida } from "./email";
 import { MAX_BYTES_FOTO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
 import { urlBase } from "./url";
 import { ejecutar, fila, lote, nuevoId } from "./db";
-import { calcularTotales, dinero, esFechaISO, hoyISO, MEDIOS_PAGO, CONDICIONES_IVA } from "./formato";
+import { calcularTotales, dinero, esFechaISO, hoyISO, MEDIOS_PAGO, CONDICIONES_IVA, sumarDias } from "./formato";
 
 /** Lo que devuelve una acción cuando hay algo para avisarle a la persona. */
 export type Resultado = { error?: string; ok?: string } | void;
@@ -469,6 +470,96 @@ export async function clienteAvisaPago(token: string) {
 export async function clienteAvisaPagoForm(fd: FormData): Promise<Resultado> {
   await clienteAvisaPago(texto(fd, "token", 64));
   return { ok: "Listo, ya le avisamos. ¡Gracias!" };
+}
+
+/** El cliente deja su opinión del trabajo desde el link del cobro (una sola vez por cobro). */
+export async function dejarOpinion(fd: FormData): Promise<Resultado> {
+  const token = texto(fd, "token", 64);
+  if (!/^[a-f0-9]{32}$/.test(token)) return { error: "No encontramos este trabajo." };
+  const n = Math.round(Number(fd.get("estrellas")));
+  if (!(n >= 1 && n <= 5)) return { error: "Elegí cómo te fue con el trabajo." };
+  const comentario = texto(fd, "comentario", 500);
+  const d = await fila<{ id: string; negocio_id: string; titulo: string; cliente: string; negocio: string }>(
+    `SELECT d.id, d.negocio_id, d.titulo, c.nombre AS cliente, n.nombre AS negocio
+     FROM documentos d JOIN clientes c ON c.id = d.cliente_id JOIN negocios n ON n.id = d.negocio_id
+     WHERE d.token = ? AND d.tipo = 'cobro'`,
+    [token],
+  );
+  if (!d) return { error: "No encontramos este trabajo." };
+  const r = await ejecutar(
+    "INSERT OR IGNORE INTO opiniones (id, negocio_id, doc_id, nombre, estrellas, comentario) VALUES (?, ?, ?, ?, ?, ?)",
+    [nuevoId(), d.negocio_id, d.id, d.cliente, n, comentario],
+  );
+  if (r.rowsAffected > 0) {
+    await avisar(d.negocio_id, {
+      tipo: "opinion",
+      titulo: `⭐ ${d.cliente} te dejó su opinión`,
+      texto: `${"★".repeat(n)}${"☆".repeat(5 - n)} por "${d.titulo}"${comentario ? `: “${comentario.length > 120 ? `${comentario.slice(0, 120)}…` : comentario}”` : ""}`,
+      enlace: "/opiniones",
+    });
+  }
+  actualizar();
+  return { ok: `¡Gracias! ${d.negocio} ya puede ver tu opinión.` };
+}
+
+/** El trabajador oculta una opinión (o la vuelve a mostrar) para los clientes nuevos. */
+export async function cambiarOpinionOculta(fd: FormData) {
+  const { negocio } = await requerirSesion();
+  await ejecutar("UPDATE opiniones SET oculta = ? WHERE id = ? AND negocio_id = ?", [
+    texto(fd, "oculta") === "1" ? 1 : 0,
+    texto(fd, "id", 40),
+    negocio.id,
+  ]);
+  actualizar();
+}
+
+/** Arma un presupuesto de ejemplo para ver cómo funciona sin tener que inventar nada. */
+export async function crearPresupuestoEjemplo() {
+  const { negocio } = await requerirSesion();
+  const existente = await fila<{ id: string }>(
+    `SELECT d.id FROM documentos d JOIN clientes c ON c.id = d.cliente_id
+     WHERE d.negocio_id = ? AND d.tipo = 'presupuesto' AND c.nombre = ? ORDER BY d.numero DESC`,
+    [negocio.id, CLIENTE_EJEMPLO],
+  );
+  if (existente) redirect(`/presupuestos/${existente.id}`);
+
+  const lineas = [
+    { descripcion: "Visita y diagnóstico", cantidad: 1, precio: 25000 },
+    { descripcion: "Mano de obra", cantidad: 1, precio: 60000 },
+    { descripcion: "Materiales", cantidad: 1, precio: 30000 },
+  ];
+  const t = calcularTotales(lineas, 0, 0);
+  const clienteId = nuevoId();
+  const docId = nuevoId();
+  const sig = await fila<{ n: number }>(
+    "SELECT COALESCE(MAX(numero), 0) + 1 AS n FROM documentos WHERE negocio_id = ? AND tipo = 'presupuesto'",
+    [negocio.id],
+  );
+  const hoy = hoyISO();
+  const vence = sumarDias(hoy, negocio.validez_dias || 7);
+  await lote([
+    {
+      // El cliente de ejemplo tiene tu celular: así te lo podés mandar a vos y ver lo que recibe un cliente.
+      sql: "INSERT INTO clientes (id, negocio_id, nombre, telefono, notas) VALUES (?, ?, ?, ?, ?)",
+      args: [clienteId, negocio.id, CLIENTE_EJEMPLO, negocio.telefono || "", "Cliente de ejemplo: lo podés borrar cuando quieras."],
+    },
+    {
+      sql: `INSERT INTO documentos (id, negocio_id, tipo, numero, cliente_id, titulo, estado, fecha, vence, notas,
+              descuento, iva_pct, subtotal, total, moneda, token)
+            VALUES (?, ?, 'presupuesto', ?, ?, ?, 'borrador', ?, ?, ?, 0, 0, ?, ?, 'ARS', ?)`,
+      args: [
+        docId, negocio.id, sig?.n ?? 1, clienteId, "Arreglo de ejemplo", hoy, vence,
+        "Este es un presupuesto de ejemplo para ver cómo funciona Laburo.",
+        t.subtotal, t.total, randomBytes(16).toString("hex"),
+      ],
+    },
+    ...lineas.map((l, i) => ({
+      sql: "INSERT INTO lineas (id, doc_id, descripcion, cantidad, precio, orden) VALUES (?, ?, ?, ?, ?, ?)",
+      args: [nuevoId(), docId, l.descripcion, l.cantidad, l.precio, i],
+    })),
+  ]);
+  actualizar();
+  redirect(`/presupuestos/${docId}`);
 }
 
 /* ───────────── Avisos ───────────── */

@@ -4,10 +4,10 @@ import { ActivarAvisos } from "@/components/activar-avisos";
 import { BotonAccion } from "@/components/formulario";
 import { FilaTrabajo } from "@/components/trabajos";
 import { Icono, TituloSeccion, type NombreIcono } from "@/components/ui";
-import { abrirAviso, marcarAvisosVistos } from "@/lib/acciones";
+import { abrirAviso, crearPresupuestoEjemplo, marcarAvisosVistos } from "@/lib/acciones";
 import { requerirSesion } from "@/lib/auth";
 import { avisosSinLeer, clavesPush } from "@/lib/avisos";
-import { cobrosAtrasados, presupuestosSinRespuesta, resumen, trabajosEntre } from "@/lib/datos";
+import { cobrosAtrasados, presupuestosSinRespuesta, primerosPasos, resumen, trabajosEntre } from "@/lib/datos";
 import { dinero, fechaLarga, hoyISO, sumarDias } from "@/lib/formato";
 import { cobradoPorMes } from "@/lib/numeros";
 
@@ -23,7 +23,7 @@ const ATAJOS: { href: string; texto: string; icono: NombreIcono }[] = [
 export default async function Inicio() {
   const { usuario, negocio } = await requerirSesion();
   const hoy = hoyISO();
-  const [r, proximos, avisos, claves, atrasados, esteMes, sinRespuesta] = await Promise.all([
+  const [r, proximos, avisos, claves, atrasados, esteMes, sinRespuesta, pasos] = await Promise.all([
     resumen(negocio.id),
     trabajosEntre(negocio.id, hoy, sumarDias(hoy, 1)),
     avisosSinLeer(negocio.id),
@@ -31,6 +31,7 @@ export default async function Inicio() {
     cobrosAtrasados(negocio.id, hoy),
     cobradoPorMes(negocio.id, hoy.slice(0, 7)),
     presupuestosSinRespuesta(negocio.id, hoy),
+    primerosPasos(negocio.id),
   ]);
   const cobradoMes = esteMes.find((f) => f.moneda === "ARS")?.total ?? 0;
   const sinRecordarHoy = atrasados.filter((d) => d.ultimo_recordatorio !== hoy);
@@ -39,7 +40,26 @@ export default async function Inicio() {
   const deManiana = proximos.filter((t) => t.fecha !== hoy && t.estado !== "cancelado");
   const pesos = r.porCobrar.find((p) => p.moneda === "ARS");
   const dolares = r.porCobrar.find((p) => p.moneda === "USD");
-  const faltaConfigurar = !negocio.telefono || !negocio.alias;
+  // Primeros pasos: se muestran hasta que la persona hizo un presupuesto, lo mandó y cargó cómo cobrar.
+  const PASOS = [
+    {
+      hecho: pasos.presupuestos > 0,
+      titulo: "Hacé tu primer presupuesto",
+      texto: "Ahí mismo cargás al cliente y los precios. Tarda un minuto.",
+    },
+    {
+      hecho: pasos.enviados > 0,
+      titulo: "Mandáselo por WhatsApp",
+      texto: "Tu cliente lo abre sin instalar nada y lo acepta con un toque.",
+    },
+    {
+      hecho: !!negocio.telefono && !!negocio.alias,
+      titulo: "Cargá tu celular y tu alias",
+      texto: "Así tus clientes te pueden escribir y pagarte por transferencia.",
+    },
+  ];
+  const hechos = PASOS.filter((p) => p.hecho).length;
+  const actual = PASOS.findIndex((p) => !p.hecho);
 
   return (
     <>
@@ -160,14 +180,63 @@ export default async function Inicio() {
 
       <ActivarAvisos clavePublica={claves.publica} variante="banner" />
 
-      {r.clientes === 0 && (
-        <div className="mt-4 rounded-2xl border-2 border-marca-200 bg-marca-50 p-5">
-          <h2 className="text-lg font-bold">¡Bienvenido! Empecemos por lo primero</h2>
-          <p className="mt-1 text-suave">Hacé tu primer presupuesto. Ahí mismo cargás al cliente, no hace falta nada antes.</p>
-          <Link href="/presupuestos/nuevo" className="btn btn-primario mt-4 w-full sm:w-auto">
-            <Icono n="mas" /> Hacer mi primer presupuesto
-          </Link>
-        </div>
+      {actual >= 0 && (
+        <section aria-labelledby="primeros-pasos" className="mt-4 rounded-2xl border-2 border-marca-200 bg-marca-50 p-5">
+          <h2 id="primeros-pasos" className="text-lg font-bold">
+            {hechos === 0 ? "¡Bienvenido! Empecemos en 3 pasos" : "Tus primeros pasos"}
+          </h2>
+          <p className="mt-1 text-sm text-suave">{hechos} de {PASOS.length} listos</p>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-marca-100" aria-hidden="true">
+            <div className="h-full rounded-full bg-marca-600" style={{ width: `${(hechos / PASOS.length) * 100}%` }} />
+          </div>
+          <ol className="mt-4 space-y-3">
+            {PASOS.map((p, i) => (
+              <li key={p.titulo} className="flex gap-3">
+                <span
+                  className={`grid size-8 shrink-0 place-items-center rounded-full font-bold ${
+                    p.hecho ? "bg-emerald-600 text-white" : i === actual ? "bg-marca-600 text-white" : "bg-white text-suave"
+                  }`}
+                  aria-hidden="true"
+                >
+                  {p.hecho ? <Icono n="check" className="size-5" /> : i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className={`font-semibold ${p.hecho ? "text-suave line-through" : ""}`}>
+                    {p.titulo}
+                    {p.hecho && <span className="sr-only"> (listo)</span>}
+                  </p>
+                  {i === actual && (
+                    <>
+                      <p className="text-sm text-suave">{p.texto}</p>
+                      {i === 0 && (
+                        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                          <Link href="/presupuestos/nuevo" className="btn btn-primario">
+                            <Icono n="mas" /> Hacer mi primer presupuesto
+                          </Link>
+                          <form action={crearPresupuestoEjemplo}>
+                            <BotonAccion className="btn btn-secundario w-full">
+                              <Icono n="ojo" /> Ver uno de ejemplo
+                            </BotonAccion>
+                          </form>
+                        </div>
+                      )}
+                      {i === 1 && (
+                        <Link href="/presupuestos" className="btn btn-primario mt-3 w-full sm:w-auto">
+                          <Icono n="whatsapp" /> Elegir el presupuesto y mandarlo
+                        </Link>
+                      )}
+                      {i === 2 && (
+                        <Link href="/negocio" className="btn btn-primario mt-3 w-full sm:w-auto">
+                          <Icono n="negocio" /> Cargar mis datos
+                        </Link>
+                      )}
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
 
       <TituloSeccion>Trabajos de hoy</TituloSeccion>
@@ -199,16 +268,6 @@ export default async function Inicio() {
         ))}
       </ul>
 
-      {faltaConfigurar && r.clientes > 0 && (
-        <Link href="/negocio" className="mt-6 flex items-center gap-3 rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-amber-950">
-          <Icono n="negocio" />
-          <span className="flex-1">
-            <strong className="block">Completá los datos de tu negocio</strong>
-            <span className="text-sm">Sumá tu celular y tu alias para que los clientes te puedan escribir y pagar.</span>
-          </span>
-          <Icono n="derecha" className="size-5" />
-        </Link>
-      )}
     </>
   );
 }

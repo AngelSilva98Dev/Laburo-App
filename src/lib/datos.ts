@@ -183,11 +183,24 @@ export function trabajoDePresupuesto(negocioId: string, presupuestoId: string) {
 /** Días sin respuesta a partir de los cuales conviene escribirle al cliente. */
 export const DIAS_SEGUIMIENTO = 3;
 
+/** Nombre del cliente que se crea con el presupuesto de ejemplo (primer uso). */
+export const CLIENTE_EJEMPLO = "Cliente de ejemplo";
+
+/** Los primeros pasos de alguien que recién empieza: ¿hizo un presupuesto? ¿lo mandó? */
+export async function primerosPasos(negocioId: string) {
+  const r = await fila<{ total: number; enviados: number }>(
+    `SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN estado != 'borrador' THEN 1 ELSE 0 END), 0) AS enviados
+     FROM documentos WHERE negocio_id = ? AND tipo = 'presupuesto'`,
+    [negocioId],
+  );
+  return { presupuestos: Number(r?.total ?? 0), enviados: Number(r?.enviados ?? 0) };
+}
+
 /** Presupuestos mandados hace 3 días o más que el cliente todavía no aceptó ni rechazó, del más viejo al más nuevo. */
 export async function presupuestosSinRespuesta(negocioId: string, hoy: string) {
   const limite = sumarDias(hoy, -DIAS_SEGUIMIENTO);
   const docs = await listarDocs(negocioId, "presupuesto");
-  return docs.filter((d) => d.estado === "enviado" && d.fecha <= limite).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  return docs.filter((d) => d.estado === "enviado" && d.fecha <= limite && d.cliente_nombre !== CLIENTE_EJEMPLO).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
 /** Cobros con saldo y fecha de pago vencida, del más viejo al más nuevo. */

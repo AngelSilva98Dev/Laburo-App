@@ -46,3 +46,6 @@ next-env.d.ts
 
 # cuenta de prueba local (tiene la contraseña)
 /CUENTA-DE-PRUEBA.txt
+
+# Clave de ElevenLabs para los videos (no se sube nunca)
+marketing/.elevenlabs-clave

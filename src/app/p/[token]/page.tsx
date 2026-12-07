@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { TablaLineas } from "@/components/documentos";
 import { GrillaFotos } from "@/components/fotos";
 import { BotonAccion, BotonCopiar, BotonImprimir, BotonWhatsApp, Formulario } from "@/components/formulario";
 import { Icono } from "@/components/ui";
-import { clienteAvisaPago, clienteAvisaPagoForm, responderPresupuesto } from "@/lib/acciones";
+import { clienteAvisaPago, clienteAvisaPagoForm, dejarOpinion, responderPresupuesto } from "@/lib/acciones";
 import { docPorToken, lineasDe, type Negocio } from "@/lib/datos";
 import { fila } from "@/lib/db";
 import { fotosDeTrabajo, trabajoDeDoc } from "@/lib/fotos";
 import { CONDICIONES_IVA, dinero, fechaCorta, hoyISO, linkWhatsApp, numeroDoc } from "@/lib/formato";
+import { CALIFICACIONES, estrellas, nombreCorto, opinionDeDoc, opinionesConComentario, promedioTexto, resumenOpiniones } from "@/lib/opiniones";
 
 /** Página que ve el cliente desde el link de WhatsApp. No necesita cuenta ni instalar nada. */
 
@@ -31,6 +33,12 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
   if (!negocio) notFound();
   const trabajoId = doc.tipo === "cobro" ? await trabajoDeDoc(doc) : null;
   const fotos = trabajoId ? (await fotosDeTrabajo(doc.negocio_id, trabajoId)).filter((f) => f.etapa === "despues") : [];
+  // En el cobro, el cliente puede dejar su opinión. En el presupuesto, un cliente nuevo ve lo que dijeron los anteriores.
+  const [miOpinion, opiniones, comentarios] = await Promise.all([
+    doc.tipo === "cobro" ? opinionDeDoc(doc.id) : null,
+    doc.tipo === "presupuesto" ? resumenOpiniones(doc.negocio_id, true) : null,
+    doc.tipo === "presupuesto" ? opinionesConComentario(doc.negocio_id, 3) : [],
+  ]);
 
   const hoy = hoyISO();
   const esPresupuesto = doc.tipo === "presupuesto";
@@ -117,6 +125,28 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
         </p>
       </article>
 
+      {opiniones && opiniones.cantidad > 0 && (
+        <section className="tarjeta no-imprimir mt-5" aria-labelledby="opiniones">
+          <h2 id="opiniones" className="text-lg font-bold">Lo que dicen sus clientes</h2>
+          <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+            <span className="text-2xl text-amber-500" aria-hidden="true">{estrellas(opiniones.promedio)}</span>
+            <span className="font-semibold">{promedioTexto(opiniones.promedio)} de 5</span>
+            <span className="text-suave">({opiniones.cantidad === 1 ? "1 opinión" : `${opiniones.cantidad} opiniones`})</span>
+          </p>
+          {comentarios.length > 0 && (
+            <ul className="mt-3 space-y-3">
+              {comentarios.map((o) => (
+                <li key={o.id} className="rounded-xl bg-slate-50 p-3">
+                  <p className="text-amber-500" aria-label={`${o.estrellas} de 5`}>{estrellas(o.estrellas)}</p>
+                  <p className="mt-1 whitespace-pre-line">“{o.comentario}”</p>
+                  <p className="mt-1 text-sm text-suave">{nombreCorto(o.nombre)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       {/* Qué puede hacer el cliente: una acción principal, bien clara */}
       <div className="no-imprimir mt-5 space-y-3">
         {puedeResponder && (
@@ -163,6 +193,41 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
             <Icono n="whatsapp" /> {aceptado ? `Avisarle a ${negocio.nombre} por WhatsApp` : "Tengo una consulta"}
           </a>
         )}
+        {!esPresupuesto && (
+          <section id="opinion" className="tarjeta scroll-mt-4" aria-labelledby="titulo-opinion">
+            {miOpinion ? (
+              <>
+                <h2 id="titulo-opinion" className="text-lg font-bold">¡Gracias por tu opinión!</h2>
+                <p className="mt-1 text-2xl text-amber-500" aria-label={`${miOpinion.estrellas} de 5`}>{estrellas(miOpinion.estrellas)}</p>
+                {miOpinion.comentario && <p className="mt-1 whitespace-pre-line text-suave">“{miOpinion.comentario}”</p>}
+              </>
+            ) : (
+              <Formulario accion={dejarOpinion} boton="Enviar mi opinión" claseBoton="btn btn-primario w-full" className="space-y-4">
+                <input type="hidden" name="token" value={doc.token} />
+                <fieldset>
+                  <legend id="titulo-opinion" className="text-lg font-bold">¿Cómo te fue con {negocio.nombre}?</legend>
+                  <p className="ayuda mb-3">Tu opinión le sirve a {negocio.nombre} y a otros clientes. Es un minuto.</p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+                    {CALIFICACIONES.map(([n, carita, texto]) => (
+                      <label
+                        key={n}
+                        className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-slate-200 px-4 font-semibold sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:py-3 sm:text-center sm:text-sm has-[:checked]:border-marca-600 has-[:checked]:bg-marca-50 has-[:checked]:text-marca-900 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-marca-500"
+                      >
+                        <input type="radio" name="estrellas" value={n} required className="sr-only" />
+                        <span className="text-2xl" aria-hidden="true">{carita}</span>
+                        {texto}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div>
+                  <label htmlFor="comentario-opinion" className="etiqueta">¿Querés contar algo más? (opcional)</label>
+                  <textarea id="comentario-opinion" name="comentario" rows={3} maxLength={500} className="campo" placeholder="Ej: Llegó a horario y dejó todo limpio" />
+                </div>
+              </Formulario>
+            )}
+          </section>
+        )}
         <BotonImprimir><Icono n="imprimir" /> Imprimir o guardar como PDF</BotonImprimir>
 
         {puedeResponder && (
@@ -199,7 +264,11 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
         )}
       </div>
 
-      <p className="no-imprimir mt-8 text-center text-sm text-suave">Hecho con Laburo</p>
+      <aside className="no-imprimir mt-10 rounded-2xl border-2 border-slate-200 p-5 text-center">
+        <p className="text-sm text-suave">Hecho con Laburo</p>
+        <p className="mt-1 font-semibold">¿Trabajás por tu cuenta? Hacé presupuestos como este y cobrá desde el celular. Gratis.</p>
+        <Link href="/?desde=link-cliente" className="btn btn-secundario mt-3 w-full sm:w-auto">Conocé Laburo</Link>
+      </aside>
     </main>
   );
 }
