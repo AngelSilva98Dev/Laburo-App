@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { TablaLineas } from "@/components/documentos";
 import { GrillaFotos } from "@/components/fotos";
 import { BotonAccion, BotonCopiar, BotonImprimir, BotonWhatsApp, Formulario } from "@/components/formulario";
 import { Icono } from "@/components/ui";
+import { sesionActual } from "@/lib/auth";
+import { anotarConexion, huellaPedido } from "@/lib/conexion";
 import { clienteAvisaPago, clienteAvisaPagoForm, dejarOpinion, responderPresupuesto } from "@/lib/acciones";
 import { docPorToken, lineasDe, type Negocio } from "@/lib/datos";
 import { fila } from "@/lib/db";
@@ -34,19 +36,27 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
   const trabajoId = doc.tipo === "cobro" ? await trabajoDeDoc(doc) : null;
   const fotos = trabajoId ? (await fotosDeTrabajo(doc.negocio_id, trabajoId)).filter((f) => f.etapa === "despues") : [];
   // En el cobro, el cliente puede dejar su opinión. En el presupuesto, un cliente nuevo ve lo que dijeron los anteriores.
-  const [miOpinion, opiniones, comentarios] = await Promise.all([
+  const [sesion, miOpinion, opiniones, comentarios] = await Promise.all([
+    sesionActual(),
     doc.tipo === "cobro" ? opinionDeDoc(doc.id) : null,
     doc.tipo === "presupuesto" ? resumenOpiniones(doc.negocio_id, true) : null,
     doc.tipo === "presupuesto" ? opinionesConComentario(doc.negocio_id, 3) : [],
   ]);
 
+  // Si lo abre el mismo dueño del negocio, ve cómo le queda al cliente pero no puede aceptar, avisar pagos ni opinar.
+  const esDueno = sesion?.negocio.id === doc.negocio_id;
+  if (esDueno) {
+    // Si lo abre desde otra conexión (por ejemplo, otro wifi), también la anotamos como suya.
+    const huella = await huellaPedido();
+    after(() => anotarConexion(doc.negocio_id, huella).catch(() => {}));
+  }
   const hoy = hoyISO();
   const esPresupuesto = doc.tipo === "presupuesto";
   const nombreDoc = `${esPresupuesto ? "Presupuesto" : "Detalle de pago"} N° ${numeroDoc(doc.numero)}`;
   const saldo = Math.max(doc.total - doc.pagado, 0);
   const pagado = !esPresupuesto && saldo <= 0.005;
   const vencido = !!doc.vence && doc.vence < hoy;
-  const puedeResponder = esPresupuesto && (doc.estado === "borrador" || doc.estado === "enviado") && !vencido;
+  const puedeResponder = !esDueno && esPresupuesto && (doc.estado === "borrador" || doc.estado === "enviado") && !vencido;
   const aceptado = esPresupuesto && doc.estado === "aprobado";
   const consulta = linkWhatsApp(
     negocio.telefono,
@@ -58,6 +68,12 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+      {esDueno && (
+        <div className="no-imprimir mb-4 rounded-xl border-2 border-marca-200 bg-marca-50 px-4 py-3 text-marca-950">
+          <p className="flex items-center gap-2 font-bold"><Icono n="ojo" /> Vista previa: así lo ve tu cliente</p>
+          <p className="mt-1 text-sm">Los botones para aceptar, avisar el pago y dejar una opinión los usa solo tu cliente desde su celular.</p>
+        </div>
+      )}
       {/* Mensaje de estado: lo primero que ve el cliente */}
       {esPresupuesto && doc.estado === "aprobado" && (
         <p className="aviso-ok no-imprimir mb-4 flex items-center gap-2 text-lg"><Icono n="check" /> ¡Listo! Aceptaste este presupuesto. {negocio.nombre} se va a comunicar con vos para coordinar.</p>
@@ -139,7 +155,10 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
                 <li key={o.id} className="rounded-xl bg-slate-50 p-3">
                   <p className="text-amber-500" aria-label={`${o.estrellas} de 5`}>{estrellas(o.estrellas)}</p>
                   <p className="mt-1 whitespace-pre-line">“{o.comentario}”</p>
-                  <p className="mt-1 text-sm text-suave">{nombreCorto(o.nombre)}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-suave">
+                    <span>{nombreCorto(o.nombre)}</span>
+                    <span className="inline-flex items-center gap-1 font-medium text-marca-800"><Icono n="check" className="size-4" /> Cliente con trabajo cobrado</span>
+                  </p>
                 </li>
               ))}
             </ul>
@@ -176,7 +195,7 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
                 Pagar con Mercado Pago
               </a>
             )}
-            {negocio.telefono ? (
+            {esDueno ? null : negocio.telefono ? (
               <BotonWhatsApp href={avisoPago} alEnviar={clienteAvisaPago.bind(null, doc.token)} className="btn btn-wa mt-3 w-full">
                 <Icono n="whatsapp" /> Avisar que ya pagué
               </BotonWhatsApp>
@@ -193,7 +212,7 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
             <Icono n="whatsapp" /> {aceptado ? `Avisarle a ${negocio.nombre} por WhatsApp` : "Tengo una consulta"}
           </a>
         )}
-        {!esPresupuesto && (
+        {!esPresupuesto && !esDueno && (miOpinion || doc.pagado > 0) && (
           <section id="opinion" className="tarjeta scroll-mt-4" aria-labelledby="titulo-opinion">
             {miOpinion ? (
               <>

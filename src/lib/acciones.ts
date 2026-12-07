@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import type { InStatement } from "@libsql/client";
-import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirSesion } from "./auth";
+import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirSesion, sesionActual } from "./auth";
+import { esConexionDelNegocio, huellaPedido } from "./conexion";
 import { avisar, avisoDePrueba } from "./avisos";
 import { CLIENTE_EJEMPLO } from "./datos";
 import { enviarEmail, textoBienvenida } from "./email";
@@ -396,6 +397,12 @@ export async function marcarEnviado(id: string) {
   actualizar();
 }
 
+/** ¿Quien abre el link del cliente es el mismo dueño del negocio (con su sesión iniciada)? */
+async function esElDueno(negocioId: string) {
+  const s = await sesionActual();
+  return s?.negocio.id === negocioId;
+}
+
 /** El cliente acepta o rechaza desde el link que recibió (no necesita cuenta). */
 export async function responderPresupuesto(fd: FormData) {
   const token = texto(fd, "token", 64);
@@ -405,6 +412,9 @@ export async function responderPresupuesto(fd: FormData) {
     respuesta === "rechazado"
       ? [texto(fd, "motivo", 80), texto(fd, "comentario", 500)].filter(Boolean).join(". ")
       : "";
+  // El dueño no puede aceptar ni rechazar su propio presupuesto desde el link del cliente.
+  const dueno = await fila<{ negocio_id: string }>("SELECT negocio_id FROM documentos WHERE token = ?", [token]);
+  if (!dueno || (await esElDueno(dueno.negocio_id))) return;
   const r = await ejecutar(
     "UPDATE documentos SET estado = ?, motivo_rechazo = ? WHERE token = ? AND tipo = 'presupuesto' AND estado IN ('borrador', 'enviado')",
     [respuesta, motivo, token],
@@ -449,7 +459,7 @@ export async function clienteAvisaPago(token: string) {
      WHERE d.token = ? AND d.tipo = 'cobro'`,
     [token],
   );
-  if (!d || d.saldo <= 0.005) return;
+  if (!d || d.saldo <= 0.005 || (await esElDueno(d.negocio_id))) return;
   const enlace = `/cobros/${d.id}`;
   // Un aviso cada 10 minutos como máximo, aunque toquen el botón varias veces.
   const reciente = await fila(
@@ -479,18 +489,24 @@ export async function dejarOpinion(fd: FormData): Promise<Resultado> {
   const n = Math.round(Number(fd.get("estrellas")));
   if (!(n >= 1 && n <= 5)) return { error: "Elegí cómo te fue con el trabajo." };
   const comentario = texto(fd, "comentario", 500);
-  const d = await fila<{ id: string; negocio_id: string; titulo: string; cliente: string; negocio: string }>(
-    `SELECT d.id, d.negocio_id, d.titulo, c.nombre AS cliente, n.nombre AS negocio
+  const d = await fila<{ id: string; negocio_id: string; titulo: string; cliente: string; negocio: string; pagado: number }>(
+    `SELECT d.id, d.negocio_id, d.titulo, c.nombre AS cliente, n.nombre AS negocio,
+       COALESCE((SELECT SUM(p.monto) FROM pagos p WHERE p.doc_id = d.id), 0) AS pagado
      FROM documentos d JOIN clientes c ON c.id = d.cliente_id JOIN negocios n ON n.id = d.negocio_id
      WHERE d.token = ? AND d.tipo = 'cobro'`,
     [token],
   );
   if (!d) return { error: "No encontramos este trabajo." };
+  if (await esElDueno(d.negocio_id)) return { error: "Esta es tu vista previa: la opinión la tiene que dejar tu cliente." };
+  // Solo se opina sobre un trabajo que ya tiene al menos un pago anotado.
+  if (!(Number(d.pagado) > 0)) return { error: "Vas a poder dejar tu opinión cuando el trabajo tenga un pago registrado." };
+  // Si la opinión sale desde la misma conexión que usa el dueño, se guarda pero queda oculta y marcada.
+  const sospechosa = (await esConexionDelNegocio(d.negocio_id, await huellaPedido())) ? 1 : 0;
   const r = await ejecutar(
-    "INSERT OR IGNORE INTO opiniones (id, negocio_id, doc_id, nombre, estrellas, comentario) VALUES (?, ?, ?, ?, ?, ?)",
-    [nuevoId(), d.negocio_id, d.id, d.cliente, n, comentario],
+    "INSERT OR IGNORE INTO opiniones (id, negocio_id, doc_id, nombre, estrellas, comentario, oculta, sospechosa) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    [nuevoId(), d.negocio_id, d.id, d.cliente, n, comentario, sospechosa, sospechosa],
   );
-  if (r.rowsAffected > 0) {
+  if (r.rowsAffected > 0 && !sospechosa) {
     await avisar(d.negocio_id, {
       tipo: "opinion",
       titulo: `⭐ ${d.cliente} te dejó su opinión`,
@@ -505,7 +521,8 @@ export async function dejarOpinion(fd: FormData): Promise<Resultado> {
 /** El trabajador oculta una opinión (o la vuelve a mostrar) para los clientes nuevos. */
 export async function cambiarOpinionOculta(fd: FormData) {
   const { negocio } = await requerirSesion();
-  await ejecutar("UPDATE opiniones SET oculta = ? WHERE id = ? AND negocio_id = ?", [
+  // Las que salieron desde la conexión del propio negocio quedan ocultas siempre.
+  await ejecutar("UPDATE opiniones SET oculta = CASE WHEN COALESCE(sospechosa, 0) = 1 THEN 1 ELSE ? END WHERE id = ? AND negocio_id = ?", [
     texto(fd, "oculta") === "1" ? 1 : 0,
     texto(fd, "id", 40),
     negocio.id,

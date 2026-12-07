@@ -162,6 +162,12 @@ CREATE TABLE IF NOT EXISTS opiniones (
   creado TEXT DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_opiniones_negocio ON opiniones(negocio_id, creado);
+CREATE TABLE IF NOT EXISTS conexiones (
+  negocio_id TEXT NOT NULL,
+  huella TEXT NOT NULL,
+  visto TEXT NOT NULL,
+  PRIMARY KEY (negocio_id, huella)
+);
 CREATE TABLE IF NOT EXISTS ajustes (
   clave TEXT PRIMARY KEY,
   valor TEXT NOT NULL
@@ -186,6 +192,8 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["usuarios", "google_id", "TEXT DEFAULT ''"],
   // 1 si el trabajador ocultó esa opinión: no se muestra a otros clientes (la sigue viendo él).
   ["opiniones", "oculta", "INTEGER DEFAULT 0"],
+  // 1 si la opinión salió desde una conexión que usa el dueño del negocio: queda oculta y no se puede mostrar.
+  ["opiniones", "sospechosa", "INTEGER DEFAULT 0"],
 ];
 
 async function preparar(c: Client) {

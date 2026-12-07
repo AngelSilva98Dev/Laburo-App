@@ -11,11 +11,13 @@ export type Opinion = {
   comentario: string;
   creado: string;
   oculta: number;
+  /** 1 si salió desde la misma conexión que usa el dueño del negocio. */
+  sospechosa: number;
 };
 
-const CAMPOS = "id, doc_id, nombre, estrellas, comentario, creado, COALESCE(oculta, 0) AS oculta";
+const CAMPOS = "id, doc_id, nombre, estrellas, comentario, creado, COALESCE(oculta, 0) AS oculta, COALESCE(sospechosa, 0) AS sospechosa";
 /** Lo que ven otros clientes: sin las ocultas ni las de prueba (cliente de ejemplo). */
-const PUBLICAS = "COALESCE(oculta, 0) = 0 AND nombre != ?";
+const PUBLICAS = "COALESCE(oculta, 0) = 0 AND COALESCE(sospechosa, 0) = 0 AND nombre != ?";
 
 /** Opciones para calificar, de mejor a peor: con palabras y caritas, más claras que las estrellas solas. */
 export const CALIFICACIONES: [estrellas: number, carita: string, texto: string][] = [
