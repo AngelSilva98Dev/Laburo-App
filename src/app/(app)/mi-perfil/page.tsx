@@ -31,7 +31,7 @@ export default async function MiPerfil() {
 
       {publicado ? (
         <div className="tarjeta mb-5 border-2 border-marca-200">
-          <p className="flex items-center gap-2 font-bold text-marca-800"><Icono n="check" /> Tu perfil está publicado</p>
+          <p className="flex items-center gap-2 font-bold text-marca-700"><Icono n="check" /> Tu perfil está publicado</p>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-marca-50 p-3">
             <p className="font-semibold break-all">{url.replace(/^https?:\/\//, "")}</p>
             <BotonCopiar texto={url}><Icono n="copiar" className="size-5" /> Copiar</BotonCopiar>
@@ -112,7 +112,7 @@ export default async function MiPerfil() {
             El nombre del negocio, a qué te dedicás, un botón para escribirte por WhatsApp y las opiniones de tus clientes (solo nombre y la inicial del apellido). No se muestran tu dirección, tu CUIT ni tu alias.
           </p>
           {!n.telefono && (
-            <p className="mt-2 font-semibold text-amber-800">
+            <p className="mt-2 font-semibold text-amber-900">
               Para publicarlo, primero cargá tu WhatsApp en <Link href="/negocio" className="underline">Mi negocio</Link>.
             </p>
           )}

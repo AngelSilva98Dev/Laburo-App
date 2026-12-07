@@ -41,7 +41,7 @@ export default async function Perfil({ params }: Props) {
   return (
     <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
       {esDueno && (
-        <div className="mb-4 rounded-xl border-2 border-marca-200 bg-marca-50 px-4 py-3 text-marca-950">
+        <div className="mb-4 rounded-xl border-2 border-marca-200 bg-marca-50 px-4 py-3 text-marca-900">
           <p className="flex items-center gap-2 font-bold"><Icono n="ojo" /> Así ve tu perfil la gente</p>
           <Link href="/mi-perfil" className="mt-1 inline-block text-sm font-semibold underline underline-offset-2">Cambiar mi perfil</Link>
         </div>
@@ -97,7 +97,7 @@ export default async function Perfil({ params }: Props) {
                   <p className="mt-1 whitespace-pre-line">“{o.comentario}”</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-suave">
                     <span>{nombreCorto(o.nombre)}</span>
-                    <span className="inline-flex items-center gap-1 font-medium text-marca-800"><Icono n="check" className="size-4" /> Cliente con trabajo cobrado</span>
+                    <span className="inline-flex items-center gap-1 font-medium text-marca-700"><Icono n="check" className="size-4" /> Cliente con trabajo cobrado</span>
                   </p>
                 </li>
               ))}

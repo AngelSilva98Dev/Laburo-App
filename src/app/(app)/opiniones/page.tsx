@@ -39,7 +39,7 @@ export default async function Opiniones() {
             </div>
           </div>}
           <Link href="/mi-perfil" className="tarjeta mt-4 flex items-center gap-3 hover:bg-slate-50">
-            <Icono n="ojo" className="text-marca-700" />
+            <Icono n="ojo" className="size-6 shrink-0 text-marca-700" />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{negocio.perfil_activo ? "Mirá tus opiniones en tu perfil público" : "Mostrá tus opiniones en un perfil público"}</span>
               <span className="block text-sm text-suave">Una página para compartir en WhatsApp o Instagram y conseguir clientes nuevos.</span>
@@ -57,7 +57,7 @@ export default async function Opiniones() {
                     {o.oculta && !o.sospechosa ? " · Oculta: tus clientes no la ven" : ""}
                   </p>
                   {o.sospechosa ? (
-                    <p className="mt-1 text-sm font-semibold text-amber-800">
+                    <p className="mt-1 text-sm font-semibold text-amber-900">
                       Desde tu misma conexión: se envió desde el mismo wifi o celular que usás para Laburo, así que no se muestra ni cuenta en tu promedio.
                     </p>
                   ) : null}
