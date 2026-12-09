@@ -146,6 +146,10 @@ export default async function PaginaRubro({ params }: PageProps<"/para/[rubro]">
           ¿Querés saber qué poner en un presupuesto?{" "}
           <Link href="/como-hacer-un-presupuesto" className="font-semibold text-marca-700 underline underline-offset-2">
             Leé la guía para hacer un presupuesto
+          </Link>{" "}
+          o bajate el{" "}
+          <Link href={`/modelo-de-presupuesto/${r.slug}`} className="font-semibold text-marca-700 underline underline-offset-2">
+            modelo de presupuesto para {r.plural}
           </Link>
           .
         </p>

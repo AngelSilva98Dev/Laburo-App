@@ -169,6 +169,20 @@ body {
   .no-imprimir {
     display: none !important;
   }
+  /* Páginas con un modelo para imprimir (modelos de presupuesto): se imprime solo el modelo. */
+  body:has(.imprimir-solo) * {
+    visibility: hidden;
+  }
+  body:has(.imprimir-solo) .imprimir-solo,
+  body:has(.imprimir-solo) .imprimir-solo * {
+    visibility: visible;
+  }
+  .imprimir-solo {
+    position: absolute;
+    inset: 0 0 auto 0;
+    border: none !important;
+    box-shadow: none !important;
+  }
   body {
     background: white;
   }

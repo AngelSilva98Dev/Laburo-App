@@ -33,6 +33,7 @@ export function PiePublico() {
       </nav>
       <nav aria-label="Más información" className="mb-3 flex flex-wrap justify-center gap-x-6 gap-y-1">
         <Link href="/como-hacer-un-presupuesto" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Cómo hacer un presupuesto</Link>
+        <Link href="/modelo-de-presupuesto" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Modelos de presupuesto gratis</Link>
         <Link href="/terminos" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Términos y condiciones</Link>
         <Link href="/privacidad" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Política de privacidad</Link>
       </nav>

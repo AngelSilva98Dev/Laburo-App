@@ -114,6 +114,10 @@ export default function ComoHacerUnPresupuesto() {
         <h2 className="mt-12 text-2xl font-bold sm:text-3xl">Modelo de presupuesto para copiar</h2>
         <p className="mt-2 text-suave">Cambiá los datos y los precios por los tuyos:</p>
         <pre className="tarjeta mt-4 overflow-x-auto p-5 font-mono text-sm leading-relaxed whitespace-pre-wrap">{MODELO}</pre>
+        <p className="mt-3 text-suave">
+          ¿Querés uno para tu rubro, listo para imprimir?{" "}
+          <Link href="/modelo-de-presupuesto" className="font-semibold text-marca-700 underline underline-offset-2">Mirá los modelos de presupuesto por rubro</Link>.
+        </p>
 
         <h2 className="mt-12 text-2xl font-bold sm:text-3xl">Errores comunes</h2>
         <ul className="mt-4 list-disc space-y-2 pl-6 text-lg">

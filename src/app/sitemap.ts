@@ -13,6 +13,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    { url: `${SITIO}/modelo-de-presupuesto`, lastModified: new Date("2026-12-08"), changeFrequency: "monthly", priority: 0.8 },
+    ...RUBROS.map((r) => ({
+      url: `${SITIO}/modelo-de-presupuesto/${r.slug}`,
+      lastModified: new Date("2026-12-08"),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     { url: `${SITIO}/registrarse`, lastModified: fecha, changeFrequency: "yearly", priority: 0.5 },
     { url: `${SITIO}/terminos`, lastModified: fecha, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITIO}/privacidad`, lastModified: fecha, changeFrequency: "yearly", priority: 0.2 },
