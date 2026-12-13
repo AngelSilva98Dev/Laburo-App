@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarcoPublico, Preguntas } from "@/components/publico";
 import { Icono, type NombreIcono } from "@/components/ui";
-import { APP_LD, faqLd, jsonLd, PREGUNTAS, RUBROS, SITIO } from "@/lib/seo";
+import { APP_LD, faqLd, jsonLd, PREGUNTAS, REDES, RUBROS, SITIO } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: { absolute: "Laburo: app gratis para hacer presupuestos, agenda y cobros" },
@@ -40,7 +40,7 @@ export default function Portada() {
         dangerouslySetInnerHTML={jsonLd({
           "@context": "https://schema.org",
           "@graph": [
-            { "@type": "Organization", name: "Laburo", url: SITIO, logo: `${SITIO}/icono-512.png` },
+            { "@type": "Organization", name: "Laburo", url: SITIO, logo: `${SITIO}/icono-512.png`, sameAs: REDES.map((r) => r.url) },
             { "@type": "WebSite", name: "Laburo", url: SITIO, inLanguage: "es-AR" },
             APP_LD,
             faqLd(PREGUNTAS),

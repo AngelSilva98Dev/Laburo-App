@@ -4,6 +4,14 @@
 
 export const SITIO = "https://laburoapp.com.ar";
 
+/** Redes de Laburo: aparecen en el pie de las páginas públicas y en los datos para Google. */
+export const REDES = [
+  { nombre: "Instagram", url: "https://www.instagram.com/laburoapp.ar/" },
+  { nombre: "TikTok", url: "https://www.tiktok.com/@laburoapp8" },
+  { nombre: "YouTube", url: "https://www.youtube.com/@LaburoApp" },
+  { nombre: "Facebook", url: "https://www.facebook.com/people/Laburo-App/61596439485617/" },
+] as const;
+
 export type Rubro = {
   slug: string;
   /** "electricistas" */
