@@ -5,7 +5,9 @@ import { Icono, type NombreIcono } from "@/components/ui";
 import { APP_LD, faqLd, jsonLd, PREGUNTAS, REDES, RUBROS, SITIO } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "Laburo: app gratis para hacer presupuestos, agenda y cobros" },
+  title: { absolute: "Laburo App: presupuestos por WhatsApp, agenda y cobros gratis" },
+  description:
+    "Laburo es la app gratis para independientes y oficios de Argentina: hacé presupuestos y mandalos por WhatsApp, ordená tu agenda y sabé quién te debe. Sin tarjeta y sin bajar nada.",
   alternates: { canonical: "/" },
 };
 

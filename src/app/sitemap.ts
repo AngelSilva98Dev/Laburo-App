@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GUIAS_PRECIO } from "@/lib/precios";
 import { RUBROS, SITIO } from "@/lib/seo";
 
 /** Las páginas públicas, para que Google las encuentre. */
@@ -17,6 +18,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...RUBROS.map((r) => ({
       url: `${SITIO}/modelo-de-presupuesto/${r.slug}`,
       lastModified: new Date("2026-12-08"),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    { url: `${SITIO}/cuanto-cobrar`, lastModified: new Date("2026-12-13"), changeFrequency: "monthly", priority: 0.8 },
+    ...RUBROS.filter((r) => GUIAS_PRECIO[r.slug]).map((r) => ({
+      url: `${SITIO}/cuanto-cobrar/${r.slug}`,
+      lastModified: new Date("2026-12-13"),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

@@ -123,7 +123,11 @@ export default async function ModeloRubro({ params }: PageProps<"/modelo-de-pres
           <h2 className="text-2xl font-bold sm:text-3xl">Preguntas frecuentes</h2>
           <Preguntas preguntas={preguntas} />
           <p className="mt-6 text-suave">
-            ¿Es tu primer presupuesto?{" "}
+            ¿No sabés qué precio poner?{" "}
+            <Link href={`/cuanto-cobrar/${r.slug}`} className="font-semibold text-marca-700 underline underline-offset-2">
+              Mirá cuánto cobra {r.uno}
+            </Link>
+            . ¿Es tu primer presupuesto?{" "}
             <Link href="/como-hacer-un-presupuesto" className="font-semibold text-marca-700 underline underline-offset-2">
               Leé la guía completa para hacer un presupuesto
             </Link>
