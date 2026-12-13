@@ -21,6 +21,7 @@ const SECUNDARIAS: Item[] = [
   { href: "/precios", texto: "Lista de precios", icono: "precios" },
   { href: "/negocio", texto: "Mi negocio", icono: "negocio" },
   { href: "/ayuda", texto: "Ayuda", icono: "ayuda" },
+  { href: "/comentarios", texto: "Sugerencias", icono: "mensaje" },
 ];
 
 function activo(ruta: string, item: Item) {

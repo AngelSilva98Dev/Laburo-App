@@ -20,7 +20,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Computadora: menú a la izquierda */}
-      <aside className="no-imprimir sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-slate-200 bg-superficie p-4 md:flex">
+      <aside className="no-imprimir sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-superficie p-4 md:flex">
         <Link href="/inicio" className="mb-6 px-2 pt-1"><Logo /></Link>
         <Suspense>
           <MenuLateral />

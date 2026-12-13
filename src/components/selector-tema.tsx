@@ -30,10 +30,10 @@ function elegir(t: Tema) {
   window.dispatchEvent(new Event(EVENTO_TEMA));
 }
 
-const OPCIONES: { valor: Tema; texto: string; icono: NombreIcono }[] = [
+const OPCIONES: { valor: Tema; texto: string; corto?: string; icono: NombreIcono }[] = [
   { valor: "claro", texto: "Claro", icono: "sol" },
   { valor: "oscuro", texto: "Oscuro", icono: "luna" },
-  { valor: "auto", texto: "Automático", icono: "celular" },
+  { valor: "auto", texto: "Automático", corto: "Auto", icono: "celular" },
 ];
 
 /** Tres botones grandes: Claro, Oscuro o Automático (igual que el celular). */
@@ -49,13 +49,15 @@ export function SelectorTema({ compacto = false }: { compacto?: boolean }) {
             key={o.valor}
             type="button"
             aria-pressed={on}
+            aria-label={o.texto}
+            title={o.texto}
             onClick={() => elegir(o.valor)}
             className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 font-semibold transition ${
               compacto ? "min-h-14 text-xs" : "min-h-20 text-sm"
             } ${on ? "border-marca-600 bg-marca-50 text-marca-900" : "border-slate-200 text-suave hover:border-slate-300"}`}
           >
             <Icono n={o.icono} className={compacto ? "size-5" : "size-6"} />
-            {o.texto}
+            {compacto && o.corto ? o.corto : o.texto}
           </button>
         );
       })}
