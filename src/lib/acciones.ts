@@ -8,8 +8,8 @@ import type { InStatement } from "@libsql/client";
 import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirSesion, sesionActual } from "./auth";
 import { esConexionDelNegocio, huellaPedido } from "./conexion";
 import { avisar, avisoDePrueba } from "./avisos";
-import { CLIENTE_EJEMPLO } from "./datos";
-import { enviarEmail, textoBienvenida } from "./email";
+import { CLIENTE_EJEMPLO, TIPOS_COMENTARIO } from "./datos";
+import { emailLaburo, enviarEmail, textoBienvenida } from "./email";
 import { MAX_BYTES_FOTO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
 import { SLUG_VALIDO } from "./perfil";
 import { urlBase } from "./url";
@@ -34,6 +34,46 @@ function numero(valor: unknown) {
 
 function actualizar() {
   revalidatePath("/", "layout");
+}
+
+/* ───────────── Comentarios para Laburo ───────────── */
+
+/** El usuario nos cuenta qué le parece la app: se guarda y llega por mail a la casilla de Laburo. */
+export async function enviarComentario(fd: FormData): Promise<Resultado> {
+  const { usuario, negocio } = await requerirSesion();
+  const tipo = texto(fd, "tipo", 20) as keyof typeof TIPOS_COMENTARIO;
+  const mensaje = texto(fd, "mensaje", 3000);
+  if (!(tipo in TIPOS_COMENTARIO)) return { error: "Elegí de qué se trata tu comentario." };
+  if (mensaje.length < 3) return { error: "Escribí tu comentario antes de mandarlo." };
+  const hoy = await fila<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM comentarios WHERE usuario_id = ? AND creado >= datetime('now', '-1 day')",
+    [usuario.id],
+  );
+  if ((hoy?.n ?? 0) >= 10) return { error: "Ya nos mandaste muchos comentarios hoy. ¡Gracias! Probá de nuevo mañana." };
+
+  await ejecutar("INSERT INTO comentarios (id, usuario_id, negocio_id, tipo, mensaje) VALUES (?, ?, ?, ?, ?)", [
+    nuevoId(),
+    usuario.id,
+    negocio.id,
+    tipo,
+    mensaje,
+  ]);
+  after(() =>
+    enviarEmail({
+      para: emailLaburo(),
+      asunto: `Comentario: ${TIPOS_COMENTARIO[tipo]} (${usuario.nombre})`,
+      responderA: usuario.email,
+      texto: `${TIPOS_COMENTARIO[tipo]}
+
+${mensaje}
+
+—
+De: ${usuario.nombre} <${usuario.email}>
+Negocio: ${negocio.nombre}${negocio.rubro ? ` (${negocio.rubro})` : ""}
+Para contestarle, respondé este mail.`,
+    }),
+  );
+  return { ok: "¡Gracias! Lo recibimos y lo vamos a leer. Si hace falta, te respondemos por mail." };
 }
 
 /* ───────────── Cuenta ───────────── */

@@ -18,6 +18,7 @@ const OPCIONES: { href: string; texto: string; detalle: string; icono: NombreIco
   { href: "/precios", texto: "Lista de precios", detalle: "Tus servicios y materiales, y cómo actualizarlos", icono: "precios" },
   { href: "/negocio", texto: "Mi negocio", detalle: "Tus datos, tu alias para cobrar y tu CUIT", icono: "negocio" },
   { href: "/ayuda", texto: "Ayuda", detalle: "Cómo usar Laburo, paso a paso", icono: "ayuda" },
+  { href: "/comentarios", texto: "Contanos qué te parece", detalle: "Ideas, cosas que mejorarías o algo que no anda", icono: "mensaje" },
 ];
 
 export default async function Mas() {

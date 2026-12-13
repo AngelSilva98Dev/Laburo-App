@@ -168,6 +168,14 @@ CREATE TABLE IF NOT EXISTS conexiones (
   visto TEXT NOT NULL,
   PRIMARY KEY (negocio_id, huella)
 );
+CREATE TABLE IF NOT EXISTS comentarios (
+  id TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL,
+  negocio_id TEXT NOT NULL,
+  tipo TEXT NOT NULL,
+  mensaje TEXT NOT NULL,
+  creado TEXT DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS ajustes (
   clave TEXT PRIMARY KEY,
   valor TEXT NOT NULL
@@ -201,6 +209,10 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["negocios", "perfil_zona", "TEXT DEFAULT ''"],
   // 1 si eligió mostrar las fotos de "después" de sus trabajos en el perfil.
   ["negocios", "perfil_fotos", "INTEGER DEFAULT 0"],
+  // Cuándo se le mandó el último mail de "hace rato que no entrás" (uno por cada racha sin usar la app).
+  ["usuarios", "recordatorio_enviado", "TEXT DEFAULT ''"],
+  // 1 si pidió no recibir más esos mails (link al pie del mail).
+  ["usuarios", "sin_recordatorios", "INTEGER DEFAULT 0"],
 ];
 
 async function preparar(c: Client) {

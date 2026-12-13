@@ -2,7 +2,14 @@ import { connection } from "next/server";
 import { avisar } from "@/lib/avisos";
 import { ejecutar, filas } from "@/lib/db";
 import { CLIENTE_EJEMPLO, DIAS_SEGUIMIENTO } from "@/lib/datos";
+import { enviarEmail, firmaBaja, textoRecordatorio } from "@/lib/email";
 import { hoyISO, sumarDias } from "@/lib/formato";
+import { urlBase } from "@/lib/url";
+
+/** Días sin entrar a la app para mandar el mail de recordatorio. */
+const DIAS_RECORDATORIO = 14;
+/** Tope de mails de recordatorio por día (el plan gratis de Resend manda 100 por día). */
+const MAX_RECORDATORIOS = 40;
 
 /**
  * Tarea diaria (Vercel Cron, ver vercel.json): a cada trabajador le avisa qué presupuestos
@@ -49,5 +56,37 @@ export async function GET(request: Request) {
     );
   }
 
-  return Response.json({ negocios: porNegocio.size, presupuestos: docs.length });
+  const recordatorios = await mandarRecordatorios();
+  return Response.json({ negocios: porNegocio.size, presupuestos: docs.length, recordatorios });
+}
+
+/**
+ * A quien hace DIAS_RECORDATORIO días que no entra le manda un mail que le recuerda la app
+ * y le pregunta qué le parece. Uno solo por cada racha sin entrar; nunca a quien pidió la baja.
+ */
+async function mandarRecordatorios() {
+  const usuarios = await filas<{ id: string; nombre: string; email: string }>(
+    `SELECT id, nombre, email FROM (
+       SELECT id, nombre, email, COALESCE(recordatorio_enviado, '') AS enviado,
+              COALESCE(NULLIF(ultimo_uso, ''), creado) AS uso
+       FROM usuarios
+       WHERE email NOT LIKE '%@ejemplo.laburo' AND COALESCE(sin_recordatorios, 0) = 0
+     )
+     WHERE uso < datetime('now', ?) AND enviado < uso
+     ORDER BY uso DESC
+     LIMIT ?`,
+    [`-${DIAS_RECORDATORIO} days`, MAX_RECORDATORIOS],
+  );
+  if (!usuarios.length) return 0;
+  const base = await urlBase();
+  for (const u of usuarios) {
+    // Se marca antes de mandar, así un error no hace que le lleguen varios.
+    await ejecutar("UPDATE usuarios SET recordatorio_enviado = datetime('now') WHERE id = ?", [u.id]);
+    await enviarEmail({
+      para: u.email,
+      asunto: `${u.nombre.split(" ")[0]}, ¿qué te parece Laburo?`,
+      texto: textoRecordatorio(u.nombre.split(" ")[0], base, `${base}/tareas/baja?u=${u.id}&f=${firmaBaja(u.id)}`),
+    });
+  }
+  return usuarios.length;
 }

@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+
 /**
  * Envío de emails con Resend (https://resend.com).
  * Necesita RESEND_API_KEY y EMAIL_REMITENTE (por ejemplo "Laburo <hola@tudominio.com.ar>").
@@ -5,7 +7,18 @@
  * Sin configurar, el email no sale: el contenido se muestra en la consola del servidor,
  * que alcanza para probar en tu computadora.
  */
-export async function enviarEmail({ para, asunto, texto }: { para: string; asunto: string; texto: string }) {
+export async function enviarEmail({
+  para,
+  asunto,
+  texto,
+  responderA,
+}: {
+  para: string;
+  asunto: string;
+  texto: string;
+  /** A quién le llega si se responde este mail (si no, a EMAIL_CONTACTO). */
+  responderA?: string;
+}) {
   const clave = process.env.RESEND_API_KEY;
   const remitente = process.env.EMAIL_REMITENTE;
   if (!clave || !remitente) {
@@ -22,7 +35,7 @@ export async function enviarEmail({ para, asunto, texto }: { para: string; asunt
       subject: asunto,
       text: texto,
       // El remitente no recibe mails: si la persona responde, le llega a EMAIL_CONTACTO.
-      ...(process.env.EMAIL_CONTACTO ? { reply_to: process.env.EMAIL_CONTACTO } : {}),
+      ...(responderA ? { reply_to: responderA } : process.env.EMAIL_CONTACTO ? { reply_to: process.env.EMAIL_CONTACTO } : {}),
     }),
   });
   if (!r.ok) console.error(`[Email] Resend respondió ${r.status}: ${(await r.text()).slice(0, 300)}`);
@@ -51,4 +64,41 @@ Si tenés dudas, respondé este mail.
 
 Laburo
 ${base}`;
+}
+
+/** Casilla de Laburo, donde llegan los comentarios de los usuarios. */
+export function emailLaburo() {
+  return process.env.EMAIL_CONTACTO?.trim() || "laburoapp.ar@gmail.com";
+}
+
+/** Firma del link "no quiero más estos mails", para que nadie pueda dar de baja a otra persona. */
+export function firmaBaja(usuarioId: string) {
+  const secreto = process.env.CRON_SECRET || process.env.TURSO_AUTH_TOKEN || "laburo-local";
+  return createHmac("sha256", secreto).update(`baja:${usuarioId}`).digest("hex").slice(0, 24);
+}
+
+/** Mail para quien hace un tiempo que no entra: le recuerda qué puede hacer y le pregunta qué le parece. */
+export function textoRecordatorio(nombre: string, base: string, linkBaja: string) {
+  return `¡Hola ${nombre}!
+
+Hace un tiempo que no entrás a Laburo, así que te recordamos que lo tenés gratis cuando lo necesites:
+
+- Armá un presupuesto en un minuto y mandáselo por WhatsApp:
+${base}/presupuestos/nuevo
+
+- Fijate quién te debe y mandale un recordatorio de pago con un toque:
+${base}/cobros
+
+- Publicá tu perfil con opiniones y fotos de tus trabajos para conseguir clientes nuevos:
+${base}/mi-perfil
+
+Y una pregunta: ¿qué te parece Laburo? ¿Qué le cambiarías o qué te falta para usarlo más seguido?
+Respondé este mail o contanos acá, nos ayuda un montón:
+${base}/comentarios
+
+Gracias,
+Laburo
+${base}
+
+Si no querés recibir más estos recordatorios: ${linkBaja}`;
 }

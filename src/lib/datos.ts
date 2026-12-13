@@ -239,3 +239,11 @@ export async function resumen(negocioId: string) {
     clientes: clientes?.n ?? 0,
   };
 }
+
+/** De qué se trata un comentario que el usuario le manda a Laburo. */
+export const TIPOS_COMENTARIO = {
+  idea: "Tengo una idea",
+  mejorar: "Algo que mejoraría",
+  error: "Algo no anda",
+  gusta: "Algo que me gusta",
+} as const;
