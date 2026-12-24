@@ -36,7 +36,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "instalaciones, tableros, cableado y reparaciones",
     ejemplo: "Cambio de tablero y cableado del living",
     items: ["Tablero con térmica y disyuntor","Cableado nuevo (metro)","Tomas y llaves","Mano de obra"],
-    consejos: ["Detallá la sección del cable y la marca de térmicas y disyuntor: así el cliente compara precios de verdad.","Aclarás si el precio incluye la visita de diagnóstico o si se cobra aparte.","Si la instalación necesita certificado o ampliación de potencia, ponelo como ítem separado."],
+    consejos: ["Detallá la sección del cable y la marca de térmicas y disyuntor: así el cliente compara precios de verdad.","Aclará si el precio incluye la visita de diagnóstico o si se cobra aparte.","Si la instalación necesita certificado o ampliación de potencia, ponelo como ítem separado."],
   },
   {
     slug: "plomeros",
@@ -45,7 +45,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "arreglos de pérdidas, destapaciones, cambios de cañerías y artefactos",
     ejemplo: "Arreglo de pérdida en el baño",
     items: ["Cambio de flexibles","Cañería termofusión (metro)","Grifería de lavatorio","Mano de obra"],
-    consejos: ["Si hay que romper pared o piso, aclarás si el arreglo de revoque y cerámicos está incluido.","Separá materiales de mano de obra: muchos clientes prefieren comprar la grifería ellos.","Poné una validez corta (5 a 7 días): los precios de caños y conexiones cambian seguido."],
+    consejos: ["Si hay que romper pared o piso, aclará si el arreglo de revoque y cerámicos está incluido.","Separá materiales de mano de obra: muchos clientes prefieren comprar la grifería ellos.","Poné una validez corta (5 a 7 días): los precios de caños y conexiones cambian seguido."],
   },
   {
     slug: "gasistas",
@@ -54,7 +54,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "instalaciones de gas, conexiones de artefactos y pruebas de hermeticidad",
     ejemplo: "Conexión de cocina y calefón",
     items: ["Conexión de cocina","Instalación de calefón","Prueba de hermeticidad","Materiales"],
-    consejos: ["Indicá tu número de matrícula: da confianza y muchas distribuidoras lo piden.","Aclarás si incluye los trámites y planos ante la distribuidora o si van aparte.","Detallá ventilaciones y rejillas reglamentarias si hacen falta: es lo que más se olvida."],
+    consejos: ["Indicá tu número de matrícula: da confianza y muchas distribuidoras lo piden.","Aclará si incluye los trámites y planos ante la distribuidora o si van aparte.","Detallá ventilaciones y rejillas reglamentarias si hacen falta: es lo que más se olvida."],
   },
   {
     slug: "pintores",
@@ -63,7 +63,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "pintura de interiores, exteriores, rejas y aberturas",
     ejemplo: "Pintura de departamento de 2 ambientes",
     items: ["Preparación y enduido de paredes","Pintura látex interior (m²)","Pintura de aberturas","Materiales"],
-    consejos: ["Cotizá por metro cuadrado y poné los m² de cada ambiente: evita discusiones al final.","Aclarás cuántas manos de pintura incluye y qué marca o calidad de pintura usás.","Indicá si mover muebles, proteger pisos y limpiar al terminar está incluido."],
+    consejos: ["Cotizá por metro cuadrado y poné los m² de cada ambiente: evita discusiones al final.","Aclará cuántas manos de pintura incluye y qué marca o calidad de pintura usás.","Indicá si mover muebles, proteger pisos y limpiar al terminar está incluido."],
   },
   {
     slug: "albaniles",
@@ -72,7 +72,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "obras, reformas, revoques, contrapisos y colocación de cerámicos",
     ejemplo: "Reforma de baño completa",
     items: ["Demolición y retiro de escombros","Colocación de cerámicos (m²)","Revoque y terminaciones","Mano de obra"],
-    consejos: ["Separá las etapas (demolición, obra gruesa, terminaciones) para poder cobrar por avance.","Aclarás quién paga el volquete y el retiro de escombros.","Poné el plazo estimado de obra y qué pasa si aparecen imprevistos (cañerías viejas, humedad)."],
+    consejos: ["Separá las etapas (demolición, obra gruesa, terminaciones) para poder cobrar por avance.","Aclará quién paga el volquete y el retiro de escombros.","Poné el plazo estimado de obra y qué pasa si aparecen imprevistos (cañerías viejas, humedad)."],
   },
   {
     slug: "aire-acondicionado",
@@ -81,7 +81,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "instalación, mantenimiento y carga de gas de equipos split",
     ejemplo: "Instalación de split 3000 frigorías",
     items: ["Instalación de equipo split","Caño de cobre extra (metro)","Ménsulas","Carga de gas"],
-    consejos: ["Aclarás cuántos metros de caño incluye la instalación estándar y cuánto sale el metro extra.","Indicá si hace falta trabajo en altura o silleta: cambia mucho el precio.","Poné si el equipo lo pone el cliente o lo conseguís vos, y la garantía de la instalación."],
+    consejos: ["Aclará cuántos metros de caño incluye la instalación estándar y cuánto sale el metro extra.","Indicá si hace falta trabajo en altura o silleta: cambia mucho el precio.","Poné si el equipo lo pone el cliente o lo conseguís vos, y la garantía de la instalación."],
   },
   {
     slug: "carpinteros",
@@ -99,7 +99,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "coberturas de eventos, sesiones, retratos y fotos de producto",
     ejemplo: "Cobertura de cumpleaños de 15",
     items: ["Cobertura de evento (4 horas)","Edición de fotos","Álbum impreso","Viáticos"],
-    consejos: ["Indicá cuántas horas cubrís y cuánto sale la hora extra.","Aclarás cuántas fotos editadas entregás, en qué formato y en cuántos días.","Poné la seña para reservar la fecha y qué pasa si el evento se suspende."],
+    consejos: ["Indicá cuántas horas cubrís y cuánto sale la hora extra.","Aclará cuántas fotos editadas entregás, en qué formato y en cuántos días.","Poné la seña para reservar la fecha y qué pasa si el evento se suspende."],
   },
   {
     slug: "disenadores",
@@ -108,7 +108,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "logos, identidades de marca, páginas web y contenido para redes",
     ejemplo: "Identidad de marca para cafetería",
     items: ["Diseño de logo","Paleta y tipografías","Plantillas para redes","Manual de marca"],
-    consejos: ["Aclarás cuántas propuestas y cuántas rondas de cambios incluye el precio.","Indicá qué archivos entregás (editables, PNG, vectoriales) y cuándo.","Dividí el pago: una parte para arrancar y el resto contra entrega."],
+    consejos: ["Aclará cuántas propuestas y cuántas rondas de cambios incluye el precio.","Indicá qué archivos entregás (editables, PNG, vectoriales) y cuándo.","Dividí el pago: una parte para arrancar y el resto contra entrega."],
   },
   {
     slug: "fletes",
@@ -117,7 +117,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "mudanzas, fletes y traslados de muebles",
     ejemplo: "Mudanza de 2 ambientes",
     items: ["Flete con camioneta","Ayudantes (por persona)","Embalaje","Subida por escalera"],
-    consejos: ["Poné origen, destino y piso de cada lugar (con o sin ascensor).","Aclarás si el precio es por viaje o por hora, y cuánto sale la hora extra de espera.","Indicá si incluye desarmar y armar muebles, y el embalaje."],
+    consejos: ["Poné origen, destino y piso de cada lugar (con o sin ascensor).","Aclará si el precio es por viaje o por hora, y cuánto sale la hora extra de espera.","Indicá si incluye desarmar y armar muebles, y el embalaje."],
   },
   {
     slug: "cerrajeros",
@@ -126,7 +126,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "aperturas de puertas, cambio de cerraduras, copias de llaves y cerraduras de seguridad",
     ejemplo: "Cambio de cerradura de puerta de entrada",
     items: ["Cerradura de seguridad","Cambio de combinación","Copias de llaves","Mano de obra"],
-    consejos: ["Aclarás si es un servicio de urgencia o nocturno, que suele tener recargo.","Detallá marca y modelo de cerradura o cilindro para que el cliente sepa qué compra.","Indicá cuántas copias de llaves incluye el trabajo."],
+    consejos: ["Aclará si es un servicio de urgencia o nocturno, que suele tener recargo.","Detallá marca y modelo de cerradura o cilindro para que el cliente sepa qué compra.","Indicá cuántas copias de llaves incluye el trabajo."],
   },
   {
     slug: "herreros",
@@ -135,7 +135,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "rejas, portones, escaleras, estructuras y soldaduras",
     ejemplo: "Reja para ventana del frente",
     items: ["Reja de hierro (m²)","Pintura antióxido y esmalte","Colocación","Flete"],
-    consejos: ["Poné medidas y tipo de perfil o caño: cambia mucho el precio del hierro.","Aclarás si la pintura y la colocación están incluidas.","Validez corta: el precio del hierro se mueve seguido."],
+    consejos: ["Poné medidas y tipo de perfil o caño: cambia mucho el precio del hierro.","Aclará si la pintura y la colocación están incluidas.","Validez corta: el precio del hierro se mueve seguido."],
   },
   {
     slug: "jardineros",
@@ -144,7 +144,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "corte de pasto, poda, mantenimiento y diseño de jardines",
     ejemplo: "Mantenimiento mensual de jardín",
     items: ["Corte de pasto (m²)","Poda de cerco","Retiro de residuos verdes","Abono y riego"],
-    consejos: ["Si es un servicio fijo, aclarás cuántas visitas por mes incluye.","Indicá si el retiro de ramas y pasto cortado está incluido.","Separá plantas e insumos de la mano de obra."],
+    consejos: ["Si es un servicio fijo, aclará cuántas visitas por mes incluye.","Indicá si el retiro de ramas y pasto cortado está incluido.","Separá plantas e insumos de la mano de obra."],
   },
   {
     slug: "mecanicos",
@@ -153,7 +153,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "service, frenos, embrague, tren delantero y reparaciones de autos",
     ejemplo: "Service completo y cambio de pastillas",
     items: ["Cambio de aceite y filtros","Pastillas de freno","Revisión general","Mano de obra"],
-    consejos: ["Poné marca, modelo y patente del auto para no confundir trabajos.","Separá repuestos de mano de obra y aclarás si son originales o alternativos.","Indicá que cualquier arreglo extra que aparezca se consulta antes de hacerlo."],
+    consejos: ["Poné marca, modelo y patente del auto para no confundir trabajos.","Separá repuestos de mano de obra y aclará si son originales o alternativos.","Indicá que cualquier arreglo extra que aparezca se consulta antes de hacerlo."],
   },
   {
     slug: "tecnicos-de-pc",
@@ -162,7 +162,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "reparación de computadoras, notebooks y celulares, formateos y armado de equipos",
     ejemplo: "Formateo y cambio a disco sólido",
     items: ["Disco sólido 480 GB","Instalación de sistema y programas","Copia de seguridad de archivos","Mano de obra"],
-    consejos: ["Aclarás si la copia de seguridad de los archivos está incluida.","Detallá los repuestos con marca y capacidad.","Poné cuántos días de garantía das sobre el arreglo."],
+    consejos: ["Aclará si la copia de seguridad de los archivos está incluida.","Detallá los repuestos con marca y capacidad.","Poné cuántos días de garantía das sobre el arreglo."],
   },
   {
     slug: "durlock",
@@ -171,7 +171,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "tabiques, cielorrasos, muebles y revestimientos en placa de yeso",
     ejemplo: "Tabique divisorio con puerta",
     items: ["Tabique de durlock (m²)","Cielorraso (m²)","Masillado y encintado","Mano de obra"],
-    consejos: ["Cotizá por metro cuadrado y aclarás si incluye aislación acústica o lana de vidrio.","Indicá si la pintura final está incluida o la hace otro.","Aclarás si los materiales los comprás vos o el cliente."],
+    consejos: ["Cotizá por metro cuadrado y aclará si incluye aislación acústica o lana de vidrio.","Indicá si la pintura final está incluida o la hace otro.","Aclará si los materiales los comprás vos o el cliente."],
   },
   {
     slug: "techistas",
@@ -180,7 +180,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "impermeabilización de techos y terrazas, membranas y reparación de goteras",
     ejemplo: "Impermeabilización de terraza",
     items: ["Limpieza y preparación de superficie","Membrana líquida o asfáltica (m²)","Babetas y zócalos","Mano de obra"],
-    consejos: ["Indicá los m² y el tipo de membrana o producto, con marca.","Poné los años de garantía que das contra filtraciones.","Aclarás que el trabajo depende del clima y cómo se reprograma si llueve."],
+    consejos: ["Indicá los m² y el tipo de membrana o producto, con marca.","Poné los años de garantía que das contra filtraciones.","Aclará que el trabajo depende del clima y cómo se reprograma si llueve."],
   },
   {
     slug: "limpieza",
@@ -189,7 +189,7 @@ export const RUBROS: Rubro[] = [
     trabajos: "limpieza de casas, oficinas, final de obra y tapizados",
     ejemplo: "Limpieza de final de obra",
     items: ["Limpieza general (m²)","Limpieza de vidrios","Productos e insumos","Personal (por persona)"],
-    consejos: ["Aclarás cuántas personas van y cuántas horas.","Indicá si los productos de limpieza los llevás vos.","Si es un servicio fijo, poné la frecuencia y el precio por mes."],
+    consejos: ["Aclará cuántas personas van y cuántas horas.","Indicá si los productos de limpieza los llevás vos.","Si es un servicio fijo, poné la frecuencia y el precio por mes."],
   },
 ];
 

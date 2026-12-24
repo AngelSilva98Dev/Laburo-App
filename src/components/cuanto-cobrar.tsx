@@ -25,10 +25,10 @@ export const PASOS_CALCULO = [
 export function CalculoPorHora() {
   return (
     <section className="mt-12">
-      <h2 className="text-2xl font-bold sm:text-3xl">Cómo calcular tu precio por hora</h2>
+      <h2 className="text-2xl font-bold sm:text-3xl">Cómo se calcula el precio por hora</h2>
       <p className="mt-3 text-suave">
         Los precios cambian todos los meses, así que una lista de precios queda vieja enseguida. Lo que sirve siempre es saber cuál es tu
-        número mínimo. Se calcula en 4 pasos:
+        número mínimo. La calculadora hace esta cuenta, en 4 pasos:
       </p>
       <ol className="mt-5 space-y-4">
         {PASOS_CALCULO.map((p, i) => (
@@ -48,7 +48,9 @@ export function CalculoPorHora() {
           se cobran el 65 %: 110 horas. $ 1.500.000 ÷ 110 = <strong className="text-tinta">unos $ 13.600 la hora</strong>. Ese es tu piso,
           sin contar materiales.
         </p>
-        <p className="mt-2 text-sm text-suave">Los números son de ejemplo: poné los tuyos.</p>
+        <p className="mt-2 text-sm text-suave">
+          Los números son de ejemplo: <a href="#calculadora" className="font-semibold text-marca-700 underline underline-offset-2">poné los tuyos en la calculadora</a>.
+        </p>
       </div>
       <p className="mt-6 text-suave">
         Después, a los materiales sumales un porcentaje por comprarlos, llevarlos y responder si fallan (muchos suman entre un 10 % y un

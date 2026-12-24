@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CalculadoraHora } from "@/components/calculadora-hora";
 import { CalculoPorHora, InvitacionLaburo, PASOS_CALCULO } from "@/components/cuanto-cobrar";
 import { MarcoPublico } from "@/components/publico";
 import { Icono } from "@/components/ui";
 import { GUIAS_PRECIO } from "@/lib/precios";
 import { jsonLd, OG_IMAGEN, RUBROS, SITIO } from "@/lib/seo";
 
-const TITULO = "Cuánto cobrar por tu trabajo: cómo calcular tu precio";
+const TITULO = "Cuánto cobrar por tu trabajo: calculadora de precio por hora";
 const DESCRIPCION =
-  "Guías para saber cuánto cobrar como electricista, plomero, pintor, gasista, fotógrafo y más: cómo se cobra cada rubro y cómo calcular tu precio por hora para no trabajar a pérdida.";
+  "Calculadora gratis: poné tus gastos y cuánto querés ganar, y sabé cuánto cobrar la hora. Con guías para electricistas, plomeros, pintores, albañiles, fotógrafos y más.";
 
 export const metadata: Metadata = {
   title: { absolute: `${TITULO} | Laburo` },
@@ -43,10 +44,12 @@ export default function CuantoCobrar() {
       <article className="mx-auto max-w-3xl px-5 pt-8 pb-14 sm:pt-14">
         <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-5xl">Cuánto cobrar por tu trabajo</h1>
         <p className="mt-4 text-xl text-suave">
-          Elegí tu rubro para ver cómo se cobra y qué sube el precio, o calculá tu precio por hora con el método de abajo.
+          Poné tus números y mirá cuánto tenés que cobrar la hora para no trabajar a pérdida. Después, elegí tu rubro para ver cómo se cobra.
         </p>
 
-        <nav aria-labelledby="por-rubro" className="mt-8">
+        <CalculadoraHora />
+
+        <nav aria-labelledby="por-rubro" className="mt-12">
           <h2 id="por-rubro" className="text-2xl font-bold">Guías por rubro</h2>
           <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {RUBROS.filter((r) => GUIAS_PRECIO[r.slug]).map((r) => (

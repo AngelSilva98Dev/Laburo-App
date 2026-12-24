@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CalculadoraHora } from "@/components/calculadora-hora";
 import { CalculoPorHora, InvitacionLaburo } from "@/components/cuanto-cobrar";
 import { MarcoPublico, Preguntas } from "@/components/publico";
 import { Icono } from "@/components/ui";
@@ -24,8 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/cuanto-cobrar/[ru
   const d = buscar((await params).rubro);
   if (!d) return {};
   const { r } = d;
-  const titulo = `¿Cuánto cobra ${r.uno}? Cómo calcular tu precio`;
-  const descripcion = `Cuánto cobrar como ${r.uno.replace(/^una? /, "")}: cómo se cobra en el rubro (${d.g.cobro.map((c) => c.unidad.toLowerCase()).join(", ")}), cómo calcular tu precio por hora y qué hace subir el precio.`;
+  const titulo = `¿Cuánto cobra ${r.uno}? Calculadora de precio por hora`;
+  const descripcion = `Calculá gratis cuánto cobrar la hora como ${r.uno.replace(/^una? /, "")}. Además, cómo se cobra en el rubro (${d.g.cobro.map((c) => c.unidad.toLowerCase()).join(", ")}) y qué hace subir el precio.`;
   return {
     title: { absolute: `${titulo} | Laburo` },
     description: descripcion,
@@ -44,7 +45,7 @@ export default async function CuantoCobrarRubro({ params }: PageProps<"/cuanto-c
   const preguntas = [
     {
       p: `¿Cuánto cobra ${r.uno}?`,
-      r: `Depende de la zona, el trabajo y la experiencia, y los valores cambian todos los meses. En general se cobra ${g.cobro.map((c) => `${c.unidad.toLowerCase()} (${c.que})`).join("; ")}. Para no trabajar a pérdida, calculá tu precio mínimo por hora con tus gastos y las horas que realmente se cobran.`,
+      r: `Depende de la zona, el trabajo y la experiencia, y los valores cambian todos los meses. En general se cobra ${g.cobro.map((c) => `${c.unidad.toLowerCase()} (${c.que})`).join("; ")}. Para no trabajar a pérdida, calculá tu precio mínimo por hora con la calculadora de esta página: usa tus gastos, lo que querés ganar y las horas que realmente se cobran.`,
     },
     {
       p: "¿Cobro la visita para presupuestar?",
@@ -82,10 +83,12 @@ export default async function CuantoCobrarRubro({ params }: PageProps<"/cuanto-c
         </nav>
         <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-5xl">¿Cuánto cobra {r.uno}?</h1>
         <p className="mt-4 text-xl text-suave">
-          Cómo se cobran {r.trabajos}, cómo calcular tu precio para no trabajar a pérdida y qué hace que el mismo trabajo valga más.
+          Depende de tus gastos y de la zona. Poné tus números y calculá tu precio por hora. Más abajo, cómo se cobra en el rubro y qué hace subir el precio.
         </p>
 
-        <section className="mt-10">
+        <CalculadoraHora />
+
+        <section className="mt-12">
           <h2 className="text-2xl font-bold sm:text-3xl">Cómo se cobra en el rubro</h2>
           <ul className="mt-5 space-y-3">
             {g.cobro.map((c) => (

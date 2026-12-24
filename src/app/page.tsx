@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import capturaAgenda from "@/assets/capturas/agenda.webp";
+import capturaCobros from "@/assets/capturas/cobros.webp";
+import capturaPrecios from "@/assets/capturas/precios.webp";
+import capturaPresupuesto from "@/assets/capturas/presupuesto.webp";
 import { MarcoPublico, Preguntas } from "@/components/publico";
 import { Icono, type NombreIcono } from "@/components/ui";
 import { APP_LD, faqLd, jsonLd, PREGUNTAS, REDES, RUBROS, SITIO } from "@/lib/seo";
@@ -34,6 +39,15 @@ const BENEFICIOS: { icono: NombreIcono; titulo: string; texto: string }[] = [
   },
 ];
 
+/** Pantallas reales de la app, con una cuenta de ejemplo. */
+const PANTALLAS: { imagen: StaticImageData; titulo: string; alt: string }[] = [
+  { imagen: capturaAgenda, titulo: "Qué trabajos tenés hoy", alt: "Agenda de Laburo con dos trabajos del día, con hora, cliente y dirección" },
+  { imagen: capturaCobros, titulo: "Quién te debe y cuánto", alt: "Cobros en Laburo: total que te deben, un cobro atrasado y un pago parcial" },
+  { imagen: capturaPrecios, titulo: "Todos tus precios, al día", alt: "Lista de precios en Laburo con la opción de aumentar todos los precios un porcentaje" },
+];
+
+const MARCO_CELULAR = "overflow-hidden rounded-[2rem] border-[6px] border-slate-300 bg-white shadow-lg";
+
 export default function Portada() {
   return (
     <MarcoPublico>
@@ -49,7 +63,7 @@ export default function Portada() {
           ],
         })}
       />
-        <section className="mx-auto max-w-5xl px-5 pt-8 pb-14 sm:pt-16">
+        <section className="mx-auto max-w-5xl px-5 pt-8 pb-14 sm:pt-16 lg:flex lg:items-center lg:justify-between lg:gap-12">
           <div className="max-w-2xl">
             <p className="mb-3 inline-block rounded-full bg-marca-100 px-3 py-1 text-sm font-semibold text-marca-900">
               Para independientes y pequeños negocios
@@ -65,6 +79,15 @@ export default function Portada() {
               <Link href="/ingresar" className="btn btn-secundario text-lg">Ya tengo cuenta</Link>
             </div>
             <p className="mt-3 text-suave">Sin tarjeta y sin letra chica.</p>
+          </div>
+          <div className={`mx-auto mt-10 w-64 shrink-0 lg:mx-0 lg:mt-0 lg:w-72 ${MARCO_CELULAR}`}>
+            <Image
+              src={capturaPresupuesto}
+              alt="Presupuesto hecho en Laburo, con el detalle, el total y el botón para enviarlo por WhatsApp"
+              sizes="288px"
+              loading="eager"
+              className="h-auto w-full"
+            />
           </div>
         </section>
 
@@ -87,7 +110,25 @@ export default function Portada() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-5xl px-5 py-14">
+        <section className="mx-auto max-w-5xl py-14">
+          <div className="px-5">
+            <h2 className="text-2xl font-bold sm:text-3xl">Mirá cómo es por dentro</h2>
+            <p className="mt-2 text-suave">Pantallas de la app, con datos de ejemplo.</p>
+          </div>
+          <ul tabIndex={0} aria-label="Pantallas de Laburo" className="mt-6 flex snap-x gap-5 overflow-x-auto px-5 pb-4 sm:grid sm:grid-cols-3 sm:gap-8">
+            {PANTALLAS.map((p) => (
+              <li key={p.titulo} className="w-60 shrink-0 snap-center sm:mx-auto sm:w-full sm:max-w-64">
+                <p className="mb-3 text-center font-bold">{p.titulo}</p>
+                <div className={MARCO_CELULAR}>
+                  <Image src={p.imagen} alt={p.alt} sizes="256px" className="h-auto w-full" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="bg-fondo">
+          <div className="mx-auto max-w-5xl px-5 py-14">
           <h2 className="text-2xl font-bold sm:text-3xl">Así de simple</h2>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
@@ -105,9 +146,10 @@ export default function Portada() {
           <div className="mt-10">
             <Link href="/registrarse" className="btn btn-primario w-full text-lg sm:w-auto">Empezar ahora</Link>
           </div>
+          </div>
         </section>
 
-        <section className="bg-fondo">
+        <section>
           <div className="mx-auto max-w-5xl px-5 py-14">
             <h2 className="text-2xl font-bold sm:text-3xl">Para cualquier rubro que trabaje con presupuestos</h2>
             <p className="mt-2 text-suave">Oficios, profesionales independientes, freelancers y pequeños negocios. Mirá cómo lo usan:</p>
@@ -122,6 +164,13 @@ export default function Portada() {
               ))}
             </ul>
             <p className="mt-6">
+              ¿No sabés cuánto cobrar?{" "}
+              <Link href="/cuanto-cobrar" className="font-semibold text-marca-700 underline underline-offset-2">
+                Usá la calculadora de precio por hora
+              </Link>
+              .
+            </p>
+            <p className="mt-3">
               ¿Es tu primer presupuesto?{" "}
               <Link href="/como-hacer-un-presupuesto" className="font-semibold text-marca-700 underline underline-offset-2">
                 Mirá cómo hacer un presupuesto, con un modelo listo para usar
@@ -131,11 +180,13 @@ export default function Portada() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-3xl px-5 py-14">
+        <section className="bg-fondo">
+          <div className="mx-auto max-w-3xl px-5 py-14">
           <h2 className="text-2xl font-bold sm:text-3xl">Preguntas frecuentes</h2>
           <Preguntas preguntas={PREGUNTAS} />
           <div className="mt-10 text-center">
             <Link href="/registrarse" className="btn btn-primario w-full text-lg sm:w-auto">Crear mi cuenta gratis</Link>
+          </div>
           </div>
         </section>
 

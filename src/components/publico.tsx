@@ -8,7 +8,10 @@ export function MarcoPublico({ children }: { children: React.ReactNode }) {
     <div className="bg-superficie">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
         <Link href="/" aria-label="Laburo, ir a la portada"><Logo /></Link>
-        <Link href="/ingresar" className="btn btn-secundario btn-chico">Ingresar</Link>
+        <div className="flex items-center gap-1 sm:gap-3">
+          <Link href="/ingresar" className="btn btn-chico px-3 text-marca-700">Ingresar</Link>
+          <Link href="/registrarse" className="btn btn-primario btn-chico">Crear cuenta</Link>
+        </div>
       </header>
       <main>{children}</main>
       <PiePublico />
@@ -34,7 +37,7 @@ export function PiePublico() {
       <nav aria-label="Más información" className="mb-3 flex flex-wrap justify-center gap-x-6 gap-y-1">
         <Link href="/como-hacer-un-presupuesto" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Cómo hacer un presupuesto</Link>
         <Link href="/modelo-de-presupuesto" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Modelos de presupuesto gratis</Link>
-        <Link href="/cuanto-cobrar" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Cuánto cobrar por tu trabajo</Link>
+        <Link href="/cuanto-cobrar" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Calculadora: cuánto cobrar</Link>
         <Link href="/terminos" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Términos y condiciones</Link>
         <Link href="/privacidad" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">Política de privacidad</Link>
       </nav>
