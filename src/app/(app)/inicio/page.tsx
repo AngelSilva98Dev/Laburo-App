@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ActivarAvisos } from "@/components/activar-avisos";
 import { SaludoFiestas } from "@/components/fiestas";
 import { BotonAccion } from "@/components/formulario";
+import { ElegirOficio } from "@/components/oficios";
 import { FilaTrabajo } from "@/components/trabajos";
 import { Icono, TituloSeccion, type NombreIcono } from "@/components/ui";
 import { abrirAviso, crearPresupuestoEjemplo, marcarAvisosVistos } from "@/lib/acciones";
@@ -61,6 +62,52 @@ export default async function Inicio() {
   ];
   const hechos = PASOS.filter((p) => p.hecho).length;
   const actual = PASOS.findIndex((p) => !p.hecho);
+
+  const atajos = (lista: typeof ATAJOS) => (
+    <ul className="grid grid-cols-2 gap-3">
+      {lista.map((a) => (
+        <li key={a.href}>
+          <Link href={a.href} className="tarjeta flex h-full min-h-24 flex-col items-start gap-2 font-semibold transition hover:border-marca-200 active:scale-[0.98]">
+            <span className="grid size-10 place-items-center rounded-xl bg-marca-100 text-marca-700"><Icono n={a.icono} /></span>
+            {a.texto}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+
+  // Cuenta recién creada: una sola cosa para hacer, sin números en cero.
+  if (pasos.nuevo && avisos.length === 0) {
+    return (
+      <>
+        <header className="mb-5">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Hola, {usuario.nombre.split(" ")[0]}</h1>
+          <p className="mt-1 text-suave">Ya tenés tu cuenta. Hagamos algo útil en un minuto.</p>
+        </header>
+
+        <section aria-labelledby="primer-presupuesto" className="rounded-2xl border-2 border-marca-200 bg-marca-50 p-4 sm:p-6">
+          <h2 id="primer-presupuesto" className="text-xl font-bold sm:text-2xl">Hacé tu primer presupuesto</h2>
+          <p className="mt-1 mb-4">
+            Elegí tu oficio y te damos un modelo armado. Ponés el cliente y tus precios, y se lo mandás por WhatsApp.
+          </p>
+          <ElegirOficio />
+          <div className="mt-3 flex flex-col gap-2 border-t border-marca-200 pt-4 sm:flex-row">
+            <Link href="/presupuestos/nuevo?modelo=ninguno" className="btn btn-secundario">
+              <Icono n="mas" /> Empezar en blanco
+            </Link>
+            <form action={crearPresupuestoEjemplo}>
+              <BotonAccion className="btn btn-secundario w-full">
+                <Icono n="ojo" /> Ver uno de ejemplo
+              </BotonAccion>
+            </form>
+          </div>
+        </section>
+
+        <TituloSeccion>También podés</TituloSeccion>
+        {atajos(ATAJOS.slice(1))}
+      </>
+    );
+  }
 
   return (
     <>
@@ -260,17 +307,7 @@ export default async function Inicio() {
       )}
 
       <TituloSeccion>¿Qué querés hacer?</TituloSeccion>
-      <ul className="grid grid-cols-2 gap-3">
-        {ATAJOS.map((a) => (
-          <li key={a.href}>
-            <Link href={a.href} className="tarjeta flex h-full min-h-24 flex-col items-start gap-2 font-semibold transition hover:border-marca-200 active:scale-[0.98]">
-              <span className="grid size-10 place-items-center rounded-xl bg-marca-100 text-marca-700"><Icono n={a.icono} /></span>
-              {a.texto}
-            </Link>
-          </li>
-        ))}
-      </ul>
-
+      {atajos(ATAJOS)}
     </>
   );
 }

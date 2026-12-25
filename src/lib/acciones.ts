@@ -369,6 +369,11 @@ export async function guardarDoc(fd: FormData): Promise<Resultado> {
     .slice(0, 100);
   if (!lineas.length) return { error: "Agregá al menos un ítem con su descripción y su precio." };
   if (lineas.some((l) => l.precio < 0 || l.cantidad < 0)) return { error: "Las cantidades y los precios no pueden ser negativos." };
+  // Los modelos por oficio traen ítems sin precio: que no le lleguen al cliente en $ 0 por un descuido.
+  const sinPrecio = lineas.find((l) => !l.precio);
+  if (texto(fd, "modelo") && sinPrecio) {
+    return { error: `Poné el precio de "${sinPrecio.descripcion}" o quitá ese ítem con el tachito.` };
+  }
 
   const ivaPct = fd.get("iva") ? 21 : 0;
   const t = calcularTotales(lineas, numero(fd.get("descuento")), ivaPct);

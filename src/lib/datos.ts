@@ -206,14 +206,25 @@ export const DIAS_SEGUIMIENTO = 3;
 /** Nombre del cliente que se crea con el presupuesto de ejemplo (primer uso). */
 export const CLIENTE_EJEMPLO = "Cliente de ejemplo";
 
-/** Los primeros pasos de alguien que recién empieza: ¿hizo un presupuesto? ¿lo mandó? */
+/**
+ * Los primeros pasos de alguien que recién empieza: ¿hizo un presupuesto? ¿lo mandó?
+ * El presupuesto de ejemplo no cuenta. "nuevo" es que todavía no cargó nada propio (lo que haga con el cliente de ejemplo tampoco cuenta).
+ */
 export async function primerosPasos(negocioId: string) {
-  const r = await fila<{ total: number; enviados: number }>(
-    `SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN estado != 'borrador' THEN 1 ELSE 0 END), 0) AS enviados
-     FROM documentos WHERE negocio_id = ? AND tipo = 'presupuesto'`,
-    [negocioId],
+  const r = await fila<{ total: number; enviados: number; otros: number }>(
+    `SELECT
+       (SELECT COUNT(*) FROM documentos d JOIN clientes c ON c.id = d.cliente_id
+        WHERE d.negocio_id = ?1 AND d.tipo = 'presupuesto' AND c.nombre != ?2) AS total,
+       (SELECT COUNT(*) FROM documentos d JOIN clientes c ON c.id = d.cliente_id
+        WHERE d.negocio_id = ?1 AND d.tipo = 'presupuesto' AND c.nombre != ?2 AND d.estado != 'borrador') AS enviados,
+       (SELECT COUNT(*) FROM documentos d JOIN clientes c ON c.id = d.cliente_id
+        WHERE d.negocio_id = ?1 AND d.tipo = 'cobro' AND c.nombre != ?2)
+         + (SELECT COUNT(*) FROM trabajos t JOIN clientes c ON c.id = t.cliente_id
+             WHERE t.negocio_id = ?1 AND c.nombre != ?2) AS otros`,
+    [negocioId, CLIENTE_EJEMPLO],
   );
-  return { presupuestos: Number(r?.total ?? 0), enviados: Number(r?.enviados ?? 0) };
+  const presupuestos = Number(r?.total ?? 0);
+  return { presupuestos, enviados: Number(r?.enviados ?? 0), nuevo: presupuestos === 0 && Number(r?.otros ?? 0) === 0 };
 }
 
 /** Presupuestos mandados hace 3 días o más que el cliente todavía no aceptó ni rechazó, del más viejo al más nuevo. */

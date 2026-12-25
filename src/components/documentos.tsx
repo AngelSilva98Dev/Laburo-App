@@ -21,6 +21,7 @@ import {
   obtenerDoc,
   obtenerTrabajo,
   pagosDe,
+  primerosPasos,
   trabajoDePresupuesto,
   type Doc,
   type Linea,
@@ -39,8 +40,10 @@ import {
   sumarDias,
 } from "@/lib/formato";
 import { estrellas, opinionDeDoc } from "@/lib/opiniones";
+import { RUBROS } from "@/lib/seo";
 import { EditorLineas } from "./editor-lineas";
 import { BotonAccion, BotonWhatsApp, Formulario, SelectorCliente } from "./formulario";
+import { ElegirOficio } from "./oficios";
 import { Chip, Dato, Encabezado, Icono, TituloSeccion, Vacio } from "./ui";
 
 type Tipo = "presupuesto" | "cobro";
@@ -159,13 +162,22 @@ export async function FormularioDoc({
 }: {
   tipo: Tipo;
   id?: string;
-  /** Para arrancar con datos ya cargados: desde un cliente, un presupuesto o un trabajo. "copiar" duplica un presupuesto. */
-  desde?: { cliente?: string; presupuesto?: string; trabajo?: string; copiar?: string };
+  /** Para arrancar con datos ya cargados: desde un cliente, un presupuesto o un trabajo. "copiar" duplica un presupuesto y "modelo" es un oficio. */
+  desde?: { cliente?: string; presupuesto?: string; trabajo?: string; copiar?: string; modelo?: string };
 }) {
   const { negocio } = await requerirSesion();
   const tx = TEXTOS[tipo];
   const hoy = hoyISO();
-  const [clientes, precios] = await Promise.all([listarClientes(negocio.id), listarPrecios(negocio.id)]);
+  const modelo = !id && tipo === "presupuesto" ? RUBROS.find((r) => r.slug === desde?.modelo) : undefined;
+  const [todos, precios, pasos] = await Promise.all([
+    listarClientes(negocio.id),
+    listarPrecios(negocio.id),
+    tipo === "presupuesto" && !id ? primerosPasos(negocio.id) : null,
+  ]);
+  // En algo nuevo, el cliente de ejemplo no se ofrece (salvo que se haya entrado desde él).
+  const clientes = id ? todos : todos.filter((c) => c.nombre !== CLIENTE_EJEMPLO || c.id === desde?.cliente);
+  // Mientras no hizo ninguno, se le ofrece arrancar con un modelo de su oficio.
+  const ofrecerModelos = pasos?.presupuestos === 0 && !Object.values(desde ?? {}).some(Boolean);
 
   let doc: Doc | null = null;
   let lineas: Linea[] = [];
@@ -224,13 +236,31 @@ export async function FormularioDoc({
         bajada={copiaDe ? `Copia del N° ${numeroDoc(copiaDe.numero)}. Elegí el cliente y revisá los precios.` : undefined}
         volver={{ href: id || copiaDe ? `${tx.ruta}/${id ?? copiaDe?.id}` : tx.ruta, texto: "Volver" }}
       />
+      {ofrecerModelos && (
+        <section aria-labelledby="modelos" className="mb-5 rounded-2xl border-2 border-marca-200 bg-marca-50 p-4">
+          <h2 id="modelos" className="text-lg font-bold">¿Arrancamos con un modelo?</h2>
+          <p className="mt-1 mb-3 text-suave">Elegí tu oficio y te cargamos los ítems. O completalo vos acá abajo.</p>
+          <ElegirOficio />
+        </section>
+      )}
+      {modelo && (
+        <div className="mb-5 rounded-2xl border-2 border-marca-200 bg-marca-50 p-4">
+          <p className="font-bold">Modelo para {modelo.plural}</p>
+          <p className="mt-1">Poné el cliente y tus precios. Podés cambiar o quitar cualquier ítem.</p>
+          <Link href="/presupuestos/nuevo?modelo=ninguno" className="mt-1 inline-flex min-h-11 items-center font-semibold text-marca-700 underline underline-offset-2">
+            Empezar en blanco
+          </Link>
+        </div>
+      )}
       <Formulario
+        key={modelo?.slug ?? "sin-modelo"}
         accion={guardarDoc}
         boton={id ? "Guardar cambios" : `Guardar ${tx.uno.toLowerCase()}`}
         cancelar={id || copiaDe ? `${tx.ruta}/${id ?? copiaDe?.id}` : tx.ruta}
       >
         <input type="hidden" name="tipo" value={tipo} />
         {id && <input type="hidden" name="id" value={id} />}
+        {modelo && <input type="hidden" name="modelo" value={modelo.slug} />}
         {trabajoId && <input type="hidden" name="trabajo_id" value={trabajoId} />}
         {origenId && <input type="hidden" name="origen_id" value={origenId} />}
 
@@ -245,13 +275,21 @@ export async function FormularioDoc({
               maxLength={140}
               className="campo"
               defaultValue={tituloInicial}
-              placeholder="Ej: Cambio de termotanque"
+              placeholder={`Ej: ${modelo?.ejemplo ?? "Cambio de termotanque"}`}
             />
           </div>
         </div>
 
         <EditorLineas
-          inicial={lineas.map((l) => ({ descripcion: l.descripcion, cantidad: l.cantidad, precio: l.precio }))}
+          inicial={
+            modelo
+              ? modelo.items.map((descripcion) => ({
+                  descripcion,
+                  cantidad: 1,
+                  precio: precios.find((p) => p.nombre === descripcion)?.precio ?? 0,
+                }))
+              : lineas.map((l) => ({ descripcion: l.descripcion, cantidad: l.cantidad, precio: l.precio }))
+          }
           precios={precios.map((p) => ({ nombre: p.nombre, precio: p.precio }))}
           monedaInicial={doc?.moneda ?? "ARS"}
           descuentoInicial={doc?.descuento ?? 0}
