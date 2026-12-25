@@ -1,3 +1,4 @@
+import { CLIENTE_EJEMPLO } from "./datos";
 import { fila, filas } from "./db";
 
 /**
@@ -68,6 +69,30 @@ export function registrosPorDia(dias: number) {
   );
 }
 
+export type PorOrigen = { origen: string; registrados: number; ultimos30: number; con_presupuesto: number };
+
+/** Registros por origen, y cuántos de ellos hicieron al menos un presupuesto propio (sin contar el de ejemplo). */
+export function registrosPorOrigen() {
+  return filas<PorOrigen>(
+    `SELECT COALESCE(u.origen, '') AS origen, COUNT(*) AS registrados,
+       SUM(u.creado >= datetime('now', '-30 days')) AS ultimos30,
+       SUM(EXISTS (SELECT 1 FROM documentos d JOIN clientes c ON c.id = d.cliente_id
+                   WHERE d.negocio_id = u.negocio_id AND d.tipo = 'presupuesto' AND c.nombre != ?)) AS con_presupuesto
+     FROM usuarios u WHERE ${REALES}
+     GROUP BY 1 ORDER BY origen = '', registrados DESC`,
+    [CLIENTE_EJEMPLO],
+  );
+}
+
+/** Primera página que vieron los que se registraron. */
+export function registrosPorEntrada(limite = 8) {
+  return filas<{ entrada: string; registrados: number }>(
+    `SELECT u.entrada, COUNT(*) AS registrados FROM usuarios u
+     WHERE ${REALES} AND COALESCE(u.entrada, '') != '' GROUP BY 1 ORDER BY 2 DESC LIMIT ?`,
+    [limite],
+  );
+}
+
 export type Cuenta = {
   nombre: string;
   email: string;
@@ -75,6 +100,7 @@ export type Cuenta = {
   rubro: string;
   creado: string;
   ultimo_uso: string;
+  origen: string;
   presupuestos: number;
   clientes: number;
 };
@@ -82,7 +108,7 @@ export type Cuenta = {
 /** Últimas cuentas creadas, con cuánto usaron la app. */
 export function ultimasCuentas(limite = 50) {
   return filas<Cuenta>(
-    `SELECT u.nombre, u.email, n.nombre AS negocio, n.rubro, u.creado, COALESCE(u.ultimo_uso, '') AS ultimo_uso,
+    `SELECT u.nombre, u.email, n.nombre AS negocio, n.rubro, u.creado, COALESCE(u.ultimo_uso, '') AS ultimo_uso, COALESCE(u.origen, '') AS origen,
        (SELECT COUNT(*) FROM documentos d WHERE d.negocio_id = n.id AND d.tipo = 'presupuesto') AS presupuestos,
        (SELECT COUNT(*) FROM clientes c WHERE c.negocio_id = n.id) AS clientes
      FROM usuarios u JOIN negocios n ON n.id = u.negocio_id

@@ -223,6 +223,9 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["usuarios", "recordatorio_enviado", "TEXT DEFAULT ''"],
   // 1 si pidió no recibir más esos mails (link al pie del mail).
   ["usuarios", "sin_recordatorios", "INTEGER DEFAULT 0"],
+  // De dónde llegó al registrarse (tiktok, google, link-cliente…) y la primera página que vio. Ver origen.ts.
+  ["usuarios", "origen", "TEXT DEFAULT ''"],
+  ["usuarios", "entrada", "TEXT DEFAULT ''"],
 ];
 
 async function preparar(c: Client) {

@@ -10,6 +10,7 @@ import { esConexionDelNegocio, huellaPedido } from "./conexion";
 import { avisar, avisoDePrueba } from "./avisos";
 import { CLIENTE_EJEMPLO, pagadoDePresupuesto, TIPOS_COMENTARIO } from "./datos";
 import { emailLaburo, enviarEmail, textoBienvenida } from "./email";
+import { origenValido } from "./origen";
 import { MAX_BYTES_FOTO, MAX_BYTES_LOGO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
 import { SLUG_VALIDO } from "./perfil";
 import { urlBase } from "./url";
@@ -90,13 +91,14 @@ export async function registrarse(fd: FormData): Promise<Resultado> {
   if (await fila("SELECT id FROM usuarios WHERE email = ?", [email]))
     return { error: "Ya hay una cuenta con ese email. Probá ingresar." };
 
+  const { origen, entrada } = origenValido(fd.get("origen"));
   const negocioId = nuevoId();
   const usuarioId = nuevoId();
   await lote([
     { sql: "INSERT INTO negocios (id, nombre) VALUES (?, ?)", args: [negocioId, negocio] },
     {
-      sql: "INSERT INTO usuarios (id, negocio_id, email, nombre, clave) VALUES (?, ?, ?, ?, ?)",
-      args: [usuarioId, negocioId, email, nombre, cifrarClave(clave)],
+      sql: "INSERT INTO usuarios (id, negocio_id, email, nombre, clave, origen, entrada) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      args: [usuarioId, negocioId, email, nombre, cifrarClave(clave), origen, entrada],
     },
   ]);
   await crearSesion(usuarioId);

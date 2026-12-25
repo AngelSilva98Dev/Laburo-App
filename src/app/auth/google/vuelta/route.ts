@@ -50,8 +50,8 @@ export async function GET(req: Request) {
     { sql: "INSERT INTO negocios (id, nombre) VALUES (?, ?)", args: [negocioId, perfil.nombreCompleto] },
     {
       // Sin contraseña: entra con Google. Si algún día quiere una, la crea con "Olvidé mi contraseña".
-      sql: "INSERT INTO usuarios (id, negocio_id, email, nombre, clave, google_id) VALUES (?, ?, ?, ?, '', ?)",
-      args: [usuarioId, negocioId, perfil.email, perfil.nombre, perfil.sub],
+      sql: "INSERT INTO usuarios (id, negocio_id, email, nombre, clave, google_id, origen, entrada) VALUES (?, ?, ?, ?, '', ?, ?, ?)",
+      args: [usuarioId, negocioId, perfil.email, perfil.nombre, perfil.sub, estado.origen?.origen ?? "", estado.origen?.entrada ?? ""],
     },
   ]);
   await crearSesion(usuarioId);

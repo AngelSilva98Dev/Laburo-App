@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Encabezado, TituloSeccion } from "@/components/ui";
-import { esAdmin, registrosPorDia, totales, ultimasCuentas } from "@/lib/admin";
+import { esAdmin, registrosPorDia, registrosPorEntrada, registrosPorOrigen, totales, ultimasCuentas } from "@/lib/admin";
 import { requerirSesion } from "@/lib/auth";
+import { nombreOrigen } from "@/lib/origen";
 import { diaDelMes, diaSemanaCorto, hoyISO, sumarDias, ZONA } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Panel", robots: { index: false, follow: false } };
@@ -36,7 +37,13 @@ export default async function Admin() {
   const { usuario } = await requerirSesion();
   if (!esAdmin(usuario.email)) notFound();
 
-  const [t, porDia, cuentas] = await Promise.all([totales(), registrosPorDia(DIAS_GRAFICO), ultimasCuentas()]);
+  const [t, porDia, porOrigen, porEntrada, cuentas] = await Promise.all([
+    totales(),
+    registrosPorDia(DIAS_GRAFICO),
+    registrosPorOrigen(),
+    registrosPorEntrada(),
+    ultimasCuentas(),
+  ]);
   const hoy = hoyISO();
   const dias = Array.from({ length: DIAS_GRAFICO }, (_, i) => sumarDias(hoy, i - DIAS_GRAFICO + 1));
   const cantidad = (dia: string) => porDia.find((f) => f.dia === dia)?.cantidad ?? 0;
@@ -98,6 +105,37 @@ export default async function Admin() {
         </ol>
       </div>
 
+      <TituloSeccion>De dónde vienen</TituloSeccion>
+      <div className="tarjeta">
+        <ul className="divide-y divide-slate-200">
+          {porOrigen.map((o) => (
+            <li key={o.origen} className="flex items-baseline justify-between gap-4 py-3 first:pt-0">
+              <span>
+                <span className="block font-semibold">{nombreOrigen(o.origen)}</span>
+                <span className="text-sm text-suave">
+                  {o.con_presupuesto} {o.con_presupuesto === 1 ? "hizo" : "hicieron"} un presupuesto · {o.ultimos30} en los últimos 30 días
+                </span>
+              </span>
+              <span className="text-2xl font-bold">{o.registrados}</span>
+            </li>
+          ))}
+        </ul>
+        {porEntrada.length > 0 && (
+          <>
+            <p className="mt-4 font-semibold">Primera página que vieron</p>
+            <ul className="mt-1 text-sm">
+              {porEntrada.map((e) => (
+                <li key={e.entrada} className="flex justify-between gap-4 py-1">
+                  <span className="break-all">{e.entrada === "/" ? "Portada" : e.entrada}</span>
+                  <span className="font-semibold">{e.registrados}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="mt-4 text-sm text-suave">“Sin dato” son las cuentas creadas antes del 25/12/2026 o desde navegadores que no lo informan.</p>
+      </div>
+
       <TituloSeccion>Últimas cuentas</TituloSeccion>
       {cuentas.length === 0 ? (
         <p className="tarjeta text-suave">Todavía no se registró nadie.</p>
@@ -110,7 +148,7 @@ export default async function Admin() {
               </p>
               <p className="text-sm break-all text-suave">{c.email}{c.rubro ? ` · ${c.rubro}` : ""}</p>
               <p className="mt-1 text-sm">
-                Se registró: {cuando(c.creado)} · Último uso: {cuando(c.ultimo_uso)} · {c.presupuestos} presupuestos · {c.clientes} clientes
+                Se registró: {cuando(c.creado)} · Último uso: {cuando(c.ultimo_uso)} · {c.presupuestos} presupuestos · {c.clientes} clientes{c.origen ? ` · Vino de: ${nombreOrigen(c.origen)}` : ""}
               </p>
             </li>
           ))}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BotonGoogle } from "@/components/boton-google";
 import { Formulario } from "@/components/formulario";
+import { CampoOrigen } from "@/components/origen";
 import { registrarse } from "@/lib/acciones";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function Registrarse() {
       </BotonGoogle>
 
       <Formulario accion={registrarse} boton="Crear mi cuenta">
+        <CampoOrigen />
         <div>
           <label htmlFor="nombre" className="etiqueta">¿Cómo te llamás?</label>
           <input id="nombre" name="nombre" autoComplete="given-name" required maxLength={80} className="campo" placeholder="Ej: Martín" />

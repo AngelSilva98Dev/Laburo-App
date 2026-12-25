@@ -23,7 +23,7 @@ export default function Privacidad() {
         <li><strong>De tu cuenta:</strong> tu nombre, tu email y tu contraseña (guardada cifrada: nadie puede leerla, ni nosotros). Si entrás con Google, Google nos pasa solo tu nombre, tu email y un identificador de tu cuenta; no vemos tu contraseña de Google ni nada más de tu cuenta.</li>
         <li><strong>De tu negocio:</strong> nombre, teléfono, dirección, CUIT, condición frente al IVA, alias o CVU y link de pago, si los cargás.</li>
         <li><strong>De tus clientes:</strong> los datos que vos cargues (nombre, teléfono, dirección, email, CUIT o DNI, notas) y los presupuestos, trabajos, cobros y pagos relacionados.</li>
-        <li><strong>De uso:</strong> una cookie de sesión para mantenerte conectado y registros técnicos básicos para la seguridad del servicio.</li>
+        <li><strong>De uso:</strong> una cookie de sesión para mantenerte conectado y registros técnicos básicos para la seguridad del servicio. Al crear la cuenta anotamos también desde qué sitio llegaste (por ejemplo, Google o TikTok) y la primera página que viste.</li>
       </ul>
       <p>No guardamos datos de tarjetas ni de cuentas bancarias.</p>
 
@@ -69,7 +69,7 @@ export default function Privacidad() {
       </p>
 
       <h2>9. Cookies y estadísticas</h2>
-      <p>Usamos una sola cookie, necesaria para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento.</p>
+      <p>Usamos una sola cookie, necesaria para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento. En tu navegador guardamos además, sin cookies, tus preferencias de la app y desde qué sitio llegaste por primera vez; ese último dato solo nos llega si creás una cuenta.</p>
       <p>Para saber cuánta gente visita el sitio usamos estadísticas anónimas de Vercel, que no usan cookies ni identifican a nadie (por ejemplo: cantidad de visitas, páginas vistas, país y tipo de dispositivo). También anotamos la fecha en que usaste Laburo por última vez.</p>
 
       <h2>10. Cambios</h2>

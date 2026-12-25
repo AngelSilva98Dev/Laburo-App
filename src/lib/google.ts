@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import type { Origen } from "./origen";
 
 /**
  * Ingresar o crear la cuenta con Google (OAuth 2.0 + OpenID Connect, sin librerías).
@@ -15,12 +16,12 @@ export function googleActivo() {
 export type Desde = "ingresar" | "registrarse";
 export const desdeValido = (v: string | null | undefined): Desde => (v === "registrarse" ? "registrarse" : "ingresar");
 
-export type EstadoGoogle = { state: string; verifier: string; nonce: string; desde: Desde };
+export type EstadoGoogle = { state: string; verifier: string; nonce: string; desde: Desde; origen?: Origen };
 
 const azar = () => randomBytes(32).toString("base64url");
 
-export function nuevoEstado(desde: Desde): EstadoGoogle {
-  return { state: azar(), verifier: azar(), nonce: azar(), desde };
+export function nuevoEstado(desde: Desde, origen: Origen): EstadoGoogle {
+  return { state: azar(), verifier: azar(), nonce: azar(), desde, origen };
 }
 
 export function urlAutorizacion(e: EstadoGoogle, redirectUri: string) {

@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { AnotarOrigen } from "@/components/origen";
 import { SITIO } from "@/lib/seo";
 import { SCRIPT_TEMA } from "@/lib/tema";
 
@@ -58,6 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         {/* Cuenta visitas sin cookies (Vercel Web Analytics). Fuera de Vercel no hace nada. */}
         <Analytics />
+        <Suspense>
+          <AnotarOrigen />
+        </Suspense>
         {/* Pone claro u oscuro antes de que se vea la página, para que no parpadee. */}
         <Script id="tema" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </body>
