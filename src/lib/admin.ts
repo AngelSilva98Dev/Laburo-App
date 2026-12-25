@@ -7,16 +7,25 @@ import { fila, filas } from "./db";
  * Solo lo ven las cuentas cuyo email esté en la variable ADMIN_EMAILS (separados por coma).
  * Si la variable está vacía, el panel no existe para nadie.
  */
+const ADMINS = (process.env.ADMIN_EMAILS ?? "")
+  .split(",")
+  .map((e) => e.trim().toLowerCase())
+  .filter(Boolean);
+
 export function esAdmin(email: string) {
-  const lista = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  return lista.includes(email.toLowerCase());
+  return ADMINS.includes(email.toLowerCase());
 }
 
-/** Cuentas reales: deja afuera las cuentas de prueba con datos de ejemplo. */
-const REALES = "u.email NOT LIKE '%@ejemplo.laburo'";
+const texto = (s: string) => `'${s.replaceAll("'", "''")}'`;
+
+/** Cuentas reales: deja afuera las cuentas de prueba con datos de ejemplo y las del dueño de Laburo. */
+const REALES = `u.email NOT LIKE '%@ejemplo.laburo' AND lower(u.email) NOT IN (${ADMINS.map(texto).join(", ")})`;
+
+/** Clientes cargados por la persona (sin el que crea la app con el presupuesto de ejemplo). */
+const CLIENTES = `(SELECT * FROM clientes WHERE nombre != ${texto(CLIENTE_EJEMPLO)})`;
+
+/** Presupuestos propios (sin el de ejemplo). */
+const PRESUPUESTOS = `(SELECT d.* FROM documentos d JOIN ${CLIENTES} c ON c.id = d.cliente_id WHERE d.tipo = 'presupuesto')`;
 
 export type Totales = {
   registrados: number;
@@ -47,14 +56,40 @@ export async function totales(): Promise<Totales> {
        (SELECT COUNT(*) FROM usuarios u WHERE ${REALES} AND u.ultimo_uso >= datetime('now', '-1 day')) AS activos1,
        (SELECT COUNT(*) FROM usuarios u WHERE ${REALES} AND u.ultimo_uso >= datetime('now', '-7 days')) AS activos7,
        (SELECT COUNT(*) FROM usuarios u WHERE ${REALES} AND u.ultimo_uso >= datetime('now', '-30 days')) AS activos30,
-       (SELECT COUNT(*) FROM documentos d JOIN n ON n.id = d.negocio_id WHERE d.tipo = 'presupuesto') AS presupuestos,
-       (SELECT COUNT(*) FROM documentos d JOIN n ON n.id = d.negocio_id WHERE d.tipo = 'presupuesto' AND d.creado >= datetime('now', '-30 days')) AS presupuestos30,
-       (SELECT COUNT(*) FROM documentos d JOIN n ON n.id = d.negocio_id WHERE d.tipo = 'presupuesto' AND d.estado = 'aprobado') AS aceptados,
-       (SELECT COUNT(*) FROM documentos d JOIN n ON n.id = d.negocio_id WHERE d.tipo = 'presupuesto' AND d.estado = 'rechazado') AS rechazados,
+       (SELECT COUNT(*) FROM ${PRESUPUESTOS} d JOIN n ON n.id = d.negocio_id) AS presupuestos,
+       (SELECT COUNT(*) FROM ${PRESUPUESTOS} d JOIN n ON n.id = d.negocio_id WHERE d.creado >= datetime('now', '-30 days')) AS presupuestos30,
+       (SELECT COUNT(*) FROM ${PRESUPUESTOS} d JOIN n ON n.id = d.negocio_id WHERE d.estado = 'aprobado') AS aceptados,
+       (SELECT COUNT(*) FROM ${PRESUPUESTOS} d JOIN n ON n.id = d.negocio_id WHERE d.estado = 'rechazado') AS rechazados,
        (SELECT COUNT(*) FROM documentos d JOIN n ON n.id = d.negocio_id WHERE d.tipo = 'cobro') AS cobros,
        (SELECT COUNT(*) FROM trabajos t JOIN n ON n.id = t.negocio_id) AS trabajos,
-       (SELECT COUNT(*) FROM clientes c JOIN n ON n.id = c.negocio_id) AS clientes,
+       (SELECT COUNT(*) FROM ${CLIENTES} c JOIN n ON n.id = c.negocio_id) AS clientes,
        (SELECT COUNT(DISTINCT p.negocio_id) FROM push_suscripciones p JOIN n ON n.id = p.negocio_id) AS conAvisos`,
+  );
+  return r!;
+}
+
+export type Camino = {
+  registrados: number;
+  conCliente: number;
+  conPresupuesto: number;
+  enviaron: number;
+  aceptados: number;
+  /** Cuentas con más de una semana, y cuántas de ellas entraron después de esa primera semana. */
+  antiguos: number;
+  volvieron: number;
+};
+
+/** Cuántas cuentas llegaron a cada paso, desde que se registran hasta que un cliente les acepta un presupuesto. */
+export async function camino(): Promise<Camino> {
+  const r = await fila<Camino>(
+    `SELECT COUNT(*) AS registrados,
+       COALESCE(SUM(EXISTS (SELECT 1 FROM ${CLIENTES} c WHERE c.negocio_id = u.negocio_id)), 0) AS conCliente,
+       COALESCE(SUM(EXISTS (SELECT 1 FROM ${PRESUPUESTOS} d WHERE d.negocio_id = u.negocio_id)), 0) AS conPresupuesto,
+       COALESCE(SUM(EXISTS (SELECT 1 FROM ${PRESUPUESTOS} d WHERE d.negocio_id = u.negocio_id AND d.estado != 'borrador')), 0) AS enviaron,
+       COALESCE(SUM(EXISTS (SELECT 1 FROM ${PRESUPUESTOS} d WHERE d.negocio_id = u.negocio_id AND d.estado = 'aprobado')), 0) AS aceptados,
+       COALESCE(SUM(u.creado <= datetime('now', '-7 days')), 0) AS antiguos,
+       COALESCE(SUM(u.creado <= datetime('now', '-7 days') AND COALESCE(u.ultimo_uso, '') >= datetime(u.creado, '+7 days')), 0) AS volvieron
+     FROM usuarios u WHERE ${REALES}`,
   );
   return r!;
 }
@@ -76,11 +111,9 @@ export function registrosPorOrigen() {
   return filas<PorOrigen>(
     `SELECT COALESCE(u.origen, '') AS origen, COUNT(*) AS registrados,
        SUM(u.creado >= datetime('now', '-30 days')) AS ultimos30,
-       SUM(EXISTS (SELECT 1 FROM documentos d JOIN clientes c ON c.id = d.cliente_id
-                   WHERE d.negocio_id = u.negocio_id AND d.tipo = 'presupuesto' AND c.nombre != ?)) AS con_presupuesto
+       SUM(EXISTS (SELECT 1 FROM ${PRESUPUESTOS} d WHERE d.negocio_id = u.negocio_id)) AS con_presupuesto
      FROM usuarios u WHERE ${REALES}
      GROUP BY 1 ORDER BY origen = '', registrados DESC`,
-    [CLIENTE_EJEMPLO],
   );
 }
 
@@ -102,6 +135,7 @@ export type Cuenta = {
   ultimo_uso: string;
   origen: string;
   presupuestos: number;
+  enviados: number;
   clientes: number;
 };
 
@@ -109,8 +143,9 @@ export type Cuenta = {
 export function ultimasCuentas(limite = 50) {
   return filas<Cuenta>(
     `SELECT u.nombre, u.email, n.nombre AS negocio, n.rubro, u.creado, COALESCE(u.ultimo_uso, '') AS ultimo_uso, COALESCE(u.origen, '') AS origen,
-       (SELECT COUNT(*) FROM documentos d WHERE d.negocio_id = n.id AND d.tipo = 'presupuesto') AS presupuestos,
-       (SELECT COUNT(*) FROM clientes c WHERE c.negocio_id = n.id) AS clientes
+       (SELECT COUNT(*) FROM ${PRESUPUESTOS} d WHERE d.negocio_id = n.id) AS presupuestos,
+       (SELECT COUNT(*) FROM ${PRESUPUESTOS} d WHERE d.negocio_id = n.id AND d.estado != 'borrador') AS enviados,
+       (SELECT COUNT(*) FROM ${CLIENTES} c WHERE c.negocio_id = n.id) AS clientes
      FROM usuarios u JOIN negocios n ON n.id = u.negocio_id
      WHERE ${REALES} ORDER BY u.creado DESC LIMIT ?`,
     [limite],

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Encabezado, TituloSeccion } from "@/components/ui";
-import { esAdmin, registrosPorDia, registrosPorEntrada, registrosPorOrigen, totales, ultimasCuentas } from "@/lib/admin";
+import { camino, esAdmin, type Cuenta, registrosPorDia, registrosPorEntrada, registrosPorOrigen, totales, ultimasCuentas } from "@/lib/admin";
 import { requerirSesion } from "@/lib/auth";
 import { nombreOrigen } from "@/lib/origen";
 import { diaDelMes, diaSemanaCorto, hoyISO, sumarDias, ZONA } from "@/lib/formato";
@@ -33,12 +33,40 @@ function Numero({ titulo, valor, detalle }: { titulo: string; valor: number; det
   );
 }
 
+/** Un paso del camino: cuántas cuentas llegaron y qué parte del total son. */
+function Paso({ titulo, valor, total, perdidos }: { titulo: string; valor: number; total: number; perdidos?: string }) {
+  const pct = total > 0 ? Math.round((valor / total) * 100) : 0;
+  return (
+    <li>
+      <p className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold">{titulo}</span>
+        <span className="shrink-0">
+          <span className="text-xl font-bold">{valor.toLocaleString("es-AR")}</span> <span className="text-sm text-suave">{pct}%</span>
+        </span>
+      </p>
+      <span className="mt-1 block h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden>
+        <span className="block h-full rounded-full bg-marca-600" style={{ width: `${pct}%` }} />
+      </span>
+      {perdidos && <p className="mt-1 text-sm text-suave">{perdidos}</p>}
+    </li>
+  );
+}
+
+/** En qué paso está cada cuenta. */
+function etapa(c: Cuenta) {
+  if (c.enviados > 0) return { texto: "Ya mandó presupuestos", clase: "bg-emerald-100 text-emerald-900" };
+  if (c.presupuestos > 0) return { texto: "Hizo uno y no lo mandó", clase: "bg-amber-100 text-amber-900" };
+  if (c.clientes > 0) return { texto: "Solo cargó clientes", clase: "bg-amber-100 text-amber-900" };
+  return { texto: "No empezó", clase: "bg-slate-100 text-slate-700" };
+}
+
 export default async function Admin() {
   const { usuario } = await requerirSesion();
   if (!esAdmin(usuario.email)) notFound();
 
-  const [t, porDia, porOrigen, porEntrada, cuentas] = await Promise.all([
+  const [t, pasos, porDia, porOrigen, porEntrada, cuentas] = await Promise.all([
     totales(),
+    camino(),
     registrosPorDia(DIAS_GRAFICO),
     registrosPorOrigen(),
     registrosPorEntrada(),
@@ -50,9 +78,17 @@ export default async function Admin() {
   const maximo = Math.max(...dias.map(cantidad), 1);
   const tasa = t.aceptados + t.rechazados > 0 ? Math.round((t.aceptados / (t.aceptados + t.rechazados)) * 100) : null;
 
+  const caidas = [
+    { titulo: "cargar su primer cliente", cantidad: pasos.registrados - pasos.conCliente },
+    { titulo: "hacer su primer presupuesto", cantidad: pasos.conCliente - pasos.conPresupuesto },
+    { titulo: "mandar el presupuesto que hicieron", cantidad: pasos.conPresupuesto - pasos.enviaron },
+  ];
+  const peor = caidas.reduce((a, b) => (b.cantidad > a.cantidad ? b : a));
+  const quedaron = (n: number) => (n <= 0 ? undefined : n === 1 ? "1 quedó en el paso anterior" : `${n.toLocaleString("es-AR")} quedaron en el paso anterior`);
+
   return (
     <>
-      <Encabezado titulo="Panel de Laburo" bajada="Solo lo ves vos. No cuenta las cuentas de prueba con datos de ejemplo." />
+      <Encabezado titulo="Panel de Laburo" bajada="Solo lo ves vos. No cuenta tu cuenta, las de prueba ni los presupuestos y clientes de ejemplo." />
 
       <TituloSeccion>Personas registradas</TituloSeccion>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -60,6 +96,28 @@ export default async function Admin() {
         <Numero titulo="Últimas 24 h" valor={t.nuevosHoy} />
         <Numero titulo="Últimos 7 días" valor={t.nuevos7} />
         <Numero titulo="Últimos 30 días" valor={t.nuevos30} />
+      </div>
+
+      <TituloSeccion>¿Dónde se traban?</TituloSeccion>
+      <div className="tarjeta">
+        {peor.cantidad > 0 && (
+          <p className="mb-4 rounded-xl bg-amber-50 p-3 text-amber-950">
+            Donde más gente se frena es al <strong>{peor.titulo}</strong>: {peor.cantidad.toLocaleString("es-AR")} de {pasos.registrados.toLocaleString("es-AR")}.
+          </p>
+        )}
+        <ol className="space-y-4">
+          <Paso titulo="Se registraron" valor={pasos.registrados} total={pasos.registrados} />
+          <Paso titulo="Cargaron un cliente" valor={pasos.conCliente} total={pasos.registrados} perdidos={quedaron(caidas[0].cantidad)} />
+          <Paso titulo="Hicieron un presupuesto" valor={pasos.conPresupuesto} total={pasos.registrados} perdidos={quedaron(caidas[1].cantidad)} />
+          <Paso titulo="Lo mandaron" valor={pasos.enviaron} total={pasos.registrados} perdidos={quedaron(caidas[2].cantidad)} />
+          <Paso titulo="Les aceptaron uno" valor={pasos.aceptados} total={pasos.registrados} />
+        </ol>
+        <p className="mt-4 border-t border-slate-200 pt-4">
+          <strong>Volvieron después de la primera semana:</strong>{" "}
+          {pasos.antiguos > 0
+            ? `${pasos.volvieron.toLocaleString("es-AR")} de ${pasos.antiguos.toLocaleString("es-AR")} (${Math.round((pasos.volvieron / pasos.antiguos) * 100)}%)`
+            : "todavía no hay cuentas con más de una semana."}
+        </p>
       </div>
 
       <TituloSeccion>¿La usan?</TituloSeccion>
@@ -143,9 +201,12 @@ export default async function Admin() {
         <ul className="lista">
           {cuentas.map((c) => (
             <li key={c.email} className="px-4 py-3">
-              <p className="font-semibold">
-                {c.negocio} <span className="font-normal text-suave">· {c.nombre}</span>
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <p className="font-semibold">
+                  {c.negocio} <span className="font-normal text-suave">· {c.nombre}</span>
+                </p>
+                <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${etapa(c).clase}`}>{etapa(c).texto}</span>
+              </div>
               <p className="text-sm break-all text-suave">{c.email}{c.rubro ? ` · ${c.rubro}` : ""}</p>
               <p className="mt-1 text-sm">
                 Se registró: {cuando(c.creado)} · Último uso: {cuando(c.ultimo_uso)} · {c.presupuestos} presupuestos · {c.clientes} clientes{c.origen ? ` · Vino de: ${nombreOrigen(c.origen)}` : ""}
