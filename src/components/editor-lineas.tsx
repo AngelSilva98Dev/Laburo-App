@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { calcularTotales, dinero } from "@/lib/formato";
+import { calcularTotales, dinero, montoSena, SENAS } from "@/lib/formato";
 import { Icono } from "./ui";
 
 type Fila = { clave: number; descripcion: string; cantidad: string; precio: string };
@@ -22,6 +22,7 @@ export function EditorLineas({
   descuentoInicial = 0,
   ofrecerIva,
   ivaInicial,
+  senaInicial,
 }: {
   inicial: { descripcion: string; cantidad: number; precio: number }[];
   precios: { nombre: string; precio: number }[];
@@ -29,6 +30,8 @@ export function EditorLineas({
   descuentoInicial?: number;
   ofrecerIva: boolean;
   ivaInicial: boolean;
+  /** % de seña. Sin este dato no se ofrece (en los cobros no va). */
+  senaInicial?: number;
 }) {
   const [filas, setFilas] = useState<Fila[]>(() =>
     (inicial.length ? inicial : [{ descripcion: "", cantidad: 1, precio: 0 }]).map((l, i) => ({
@@ -42,6 +45,7 @@ export function EditorLineas({
   const [moneda, setMoneda] = useState(monedaInicial);
   const [descuento, setDescuento] = useState(descuentoInicial ? String(descuentoInicial) : "");
   const [iva, setIva] = useState(ivaInicial);
+  const [sena, setSena] = useState(senaInicial ?? 0);
 
   const cambiar = (clave: number, cambio: Partial<Fila>) =>
     setFilas((fs) => fs.map((f) => (f.clave === clave ? { ...f, ...cambio } : f)));
@@ -202,6 +206,17 @@ export function EditorLineas({
         </div>
       </details>
 
+      {senaInicial !== undefined && (
+        <div className="tarjeta">
+          <label htmlFor="sena_pct" className="etiqueta">¿Pedís seña para reservar?</label>
+          <select id="sena_pct" name="sena_pct" className="campo" value={sena} onChange={(e) => setSena(Number(e.target.value))}>
+            <option value={0}>No, sin seña</option>
+            {SENAS.map((s) => <option key={s} value={s}>Sí, el {s}%</option>)}
+          </select>
+          <p className="ayuda">Cuando el cliente acepta, le mostramos el monto y tu alias para que te la pague.</p>
+        </div>
+      )}
+
       <div className="rounded-2xl bg-destacado p-4 text-white" aria-live="polite">
         {(t.descuento > 0 || t.iva > 0) && (
           <dl className="mb-2 space-y-1 text-white/80">
@@ -214,6 +229,12 @@ export function EditorLineas({
           <span className="text-lg font-semibold">Total</span>
           <span className="text-3xl font-bold tracking-tight">{dinero(t.total, moneda)}</span>
         </div>
+        {sena > 0 && (
+          <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-white/20 pt-2">
+            <span>Seña ({sena}%)</span>
+            <span className="text-lg font-bold">{dinero(montoSena(t.total, sena, moneda), moneda)}</span>
+          </div>
+        )}
       </div>
     </fieldset>
   );

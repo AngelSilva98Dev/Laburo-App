@@ -182,6 +182,15 @@ export function mensajeCobro(
   return `Hola ${nombre}! Te paso el detalle de ${negocio} por "${d.titulo}".\n${d.pagado > 0 ? "Falta pagar" : "Total"}: ${dinero(saldo, d.moneda)}\n\nAcá están los datos para pagar:\n${url}`;
 }
 
+/** Porcentajes de seña que se pueden pedir. */
+export const SENAS = [10, 20, 30, 40, 50, 60, 70];
+
+/** Cuánta plata es la seña. En pesos se redondea sin centavos. */
+export function montoSena(total: number, pct: number, moneda: string = "ARS") {
+  const m = (total * (pct || 0)) / 100;
+  return moneda === "USD" ? Math.round(m * 100) / 100 : Math.min(Math.round(m), total);
+}
+
 /** Calcula los totales de un presupuesto o cobro. */
 export function calcularTotales(
   lineas: { cantidad: number; precio: number }[],

@@ -8,11 +8,11 @@ import { BotonAccion, BotonCopiar, BotonImprimir, BotonWhatsApp, Formulario } fr
 import { Icono } from "@/components/ui";
 import { sesionActual } from "@/lib/auth";
 import { anotarConexion, huellaPedido } from "@/lib/conexion";
-import { clienteAvisaPago, clienteAvisaPagoForm, dejarOpinion, responderPresupuesto } from "@/lib/acciones";
-import { docPorToken, lineasDe, type Negocio } from "@/lib/datos";
+import { clienteAvisaPago, clienteAvisaPagoForm, clienteAvisaSena, clienteAvisaSenaForm, dejarOpinion, responderPresupuesto } from "@/lib/acciones";
+import { docPorToken, lineasDe, pagadoDePresupuesto, type Negocio } from "@/lib/datos";
 import { fila } from "@/lib/db";
 import { fotosDeTrabajo, trabajoDeDoc } from "@/lib/fotos";
-import { CONDICIONES_IVA, dinero, fechaCorta, hoyISO, linkWhatsApp, numeroDoc } from "@/lib/formato";
+import { CONDICIONES_IVA, dinero, fechaCorta, hoyISO, linkWhatsApp, montoSena, numeroDoc } from "@/lib/formato";
 import { CALIFICACIONES, estrellas, nombreCorto, opinionDeDoc, opinionesConComentario, promedioTexto, resumenOpiniones } from "@/lib/opiniones";
 
 /** Página que ve el cliente desde el link de WhatsApp. No necesita cuenta ni instalar nada. */
@@ -64,7 +64,15 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
       ? `Hola! Acepté el ${nombreDoc.toLowerCase()} de "${doc.titulo}". ¿Cuándo podemos coordinar?`
       : `Hola! Te escribo por el ${nombreDoc.toLowerCase()} de "${doc.titulo}".`,
   );
-  const avisoPago = linkWhatsApp(negocio.telefono, `Hola! Ya hice el pago de "${doc.titulo}" (${dinero(saldo, doc.moneda)}). Te paso el comprobante.`);
+  // Seña: se pide en el presupuesto y se paga recién después de aceptarlo.
+  const sena = esPresupuesto ? montoSena(doc.total, doc.sena_pct, doc.moneda) : 0;
+  const senaPagada = aceptado && sena > 0 && (await pagadoDePresupuesto(doc.negocio_id, doc.id)) >= sena - 0.005;
+  const pagarSena = aceptado && sena > 0 && !senaPagada;
+  const tieneDatosDePago = !!(negocio.alias || negocio.link_pago);
+  const avisoPago = linkWhatsApp(
+    negocio.telefono,
+    `Hola! Ya ${pagarSena ? "pagué la seña" : "hice el pago"} de "${doc.titulo}" (${dinero(pagarSena ? sena : saldo, doc.moneda)}). Te paso el comprobante.`,
+  );
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -76,7 +84,7 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
       )}
       {/* Mensaje de estado: lo primero que ve el cliente */}
       {esPresupuesto && doc.estado === "aprobado" && (
-        <p className="aviso-ok no-imprimir mb-4 flex items-center gap-2 text-lg"><Icono n="check" /> ¡Listo! Aceptaste este presupuesto. {negocio.nombre} se va a comunicar con vos para coordinar.</p>
+        <p className="aviso-ok no-imprimir mb-4 flex items-center gap-2 text-lg"><Icono n="check" /> ¡Listo! Aceptaste este presupuesto. {pagarSena ? "Para reservar, falta la seña: abajo están los datos." : `${negocio.nombre} se va a comunicar con vos para coordinar.`}</p>
       )}
       {esPresupuesto && doc.estado === "rechazado" && (
         <div className="aviso-error no-imprimir mb-4">
@@ -172,15 +180,35 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
           <form action={responderPresupuesto}>
             <input type="hidden" name="token" value={doc.token} />
             <input type="hidden" name="respuesta" value="aprobado" />
-            <BotonAccion className="btn btn-primario w-full text-lg" confirmar={`¿Confirmás que aceptás el presupuesto por ${dinero(doc.total, doc.moneda)}?`}>
+            <BotonAccion className="btn btn-primario w-full text-lg" confirmar={`¿Confirmás que aceptás el presupuesto por ${dinero(doc.total, doc.moneda)}?${sena > 0 ? ` Para reservar se pide una seña de ${dinero(sena, doc.moneda)}.` : ""}`}>
               <Icono n="check" /> Aceptar presupuesto
             </BotonAccion>
+            {sena > 0 && (
+              <p className="mt-2 text-center text-sm text-suave">
+                Se reserva con una seña de {dinero(sena, doc.moneda)}. {tieneDatosDePago ? "Al aceptar vas a ver cómo pagarla." : `La coordinás con ${negocio.nombre}.`}
+              </p>
+            )}
           </form>
         )}
 
-        {!esPresupuesto && !pagado && (negocio.alias || negocio.link_pago) && (
+        {senaPagada && <p className="aviso-ok flex items-center gap-2"><Icono n="check" /> La seña ya está paga. ¡Gracias!</p>}
+
+        {pagarSena && !tieneDatosDePago && (
           <section className="tarjeta border-2 border-marca-200">
-            <h2 className="text-lg font-bold">¿Cómo pagar?</h2>
+            <h2 className="text-lg font-bold">Seña para reservar: {dinero(sena, doc.moneda)}</h2>
+            <p className="mt-1 text-suave">Escribile a {negocio.nombre} para coordinar cómo pagarla.</p>
+          </section>
+        )}
+
+        {((!esPresupuesto && !pagado) || pagarSena) && tieneDatosDePago && (
+          <section className="tarjeta border-2 border-marca-200">
+            <h2 className="text-lg font-bold">{pagarSena ? "Pagá la seña para reservar" : "¿Cómo pagar?"}</h2>
+            {pagarSena && (
+              <p className="mt-1">
+                <span className="text-3xl font-bold tracking-tight">{dinero(sena, doc.moneda)}</span>{" "}
+                <span className="text-suave">({doc.sena_pct}% del total)</span>
+              </p>
+            )}
             {negocio.alias && (
               <div className="mt-3">
                 <p className="text-suave">Por transferencia, a este alias o CVU:</p>
@@ -196,11 +224,11 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
               </a>
             )}
             {esDueno ? null : negocio.telefono ? (
-              <BotonWhatsApp href={avisoPago} alEnviar={clienteAvisaPago.bind(null, doc.token)} className="btn btn-wa mt-3 w-full">
-                <Icono n="whatsapp" /> Avisar que ya pagué
+              <BotonWhatsApp href={avisoPago} alEnviar={(pagarSena ? clienteAvisaSena : clienteAvisaPago).bind(null, doc.token)} className="btn btn-wa mt-3 w-full">
+                <Icono n="whatsapp" /> {pagarSena ? "Avisar que ya pagué la seña" : "Avisar que ya pagué"}
               </BotonWhatsApp>
             ) : (
-              <Formulario accion={clienteAvisaPagoForm} boton="Avisar que ya pagué" claseBoton="btn btn-wa w-full" className="mt-3 space-y-3">
+              <Formulario accion={pagarSena ? clienteAvisaSenaForm : clienteAvisaPagoForm} boton={pagarSena ? "Avisar que ya pagué la seña" : "Avisar que ya pagué"} claseBoton="btn btn-wa w-full" className="mt-3 space-y-3">
                 <input type="hidden" name="token" value={doc.token} />
               </Formulario>
             )}
@@ -208,7 +236,7 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
         )}
 
         {negocio.telefono && (
-          <a href={consulta} target="_blank" rel="noopener noreferrer" className={`btn w-full ${puedeResponder || !esPresupuesto ? "btn-secundario" : "btn-wa"}`}>
+          <a href={consulta} target="_blank" rel="noopener noreferrer" className={`btn w-full ${puedeResponder || !esPresupuesto || (pagarSena && tieneDatosDePago) ? "btn-secundario" : "btn-wa"}`}>
             <Icono n="whatsapp" /> {aceptado ? `Avisarle a ${negocio.nombre} por WhatsApp` : "Tengo una consulta"}
           </a>
         )}

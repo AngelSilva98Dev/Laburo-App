@@ -34,6 +34,7 @@ import {
   linkWhatsApp,
   MEDIOS_PAGO,
   mensajeCobro,
+  montoSena,
   numeroDoc,
   sumarDias,
 } from "@/lib/formato";
@@ -158,8 +159,8 @@ export async function FormularioDoc({
 }: {
   tipo: Tipo;
   id?: string;
-  /** Para arrancar con datos ya cargados: desde un cliente, un presupuesto o un trabajo. */
-  desde?: { cliente?: string; presupuesto?: string; trabajo?: string };
+  /** Para arrancar con datos ya cargados: desde un cliente, un presupuesto o un trabajo. "copiar" duplica un presupuesto. */
+  desde?: { cliente?: string; presupuesto?: string; trabajo?: string; copiar?: string };
 }) {
   const { negocio } = await requerirSesion();
   const tx = TEXTOS[tipo];
@@ -172,6 +173,7 @@ export async function FormularioDoc({
   let tituloInicial = "";
   let trabajoId = "";
   let origenId = "";
+  let copiaDe: Doc | null = null;
 
   if (id) {
     doc = await obtenerDoc(negocio.id, id);
@@ -179,6 +181,13 @@ export async function FormularioDoc({
     lineas = await lineasDe(doc.id);
     clienteInicial = doc.cliente_id;
     tituloInicial = doc.titulo;
+  } else if (tipo === "presupuesto" && desde?.copiar) {
+    // Duplicar: trae todo menos el cliente, para que se elija a propósito y no se mande al equivocado.
+    copiaDe = await obtenerDoc(negocio.id, desde.copiar);
+    if (!copiaDe || copiaDe.tipo !== "presupuesto") notFound();
+    lineas = await lineasDe(copiaDe.id);
+    tituloInicial = copiaDe.titulo;
+    doc = copiaDe;
   } else {
     // Un cobro puede nacer de un trabajo terminado o de un presupuesto aceptado.
     let presupuestoId = desde?.presupuesto;
@@ -212,12 +221,13 @@ export async function FormularioDoc({
     <>
       <Encabezado
         titulo={id ? `Editar ${tx.uno.toLowerCase()}` : tx.nuevo}
-        volver={{ href: id ? `${tx.ruta}/${id}` : tx.ruta, texto: "Volver" }}
+        bajada={copiaDe ? `Copia del N° ${numeroDoc(copiaDe.numero)}. Elegí el cliente y revisá los precios.` : undefined}
+        volver={{ href: id || copiaDe ? `${tx.ruta}/${id ?? copiaDe?.id}` : tx.ruta, texto: "Volver" }}
       />
       <Formulario
         accion={guardarDoc}
         boton={id ? "Guardar cambios" : `Guardar ${tx.uno.toLowerCase()}`}
-        cancelar={id ? `${tx.ruta}/${id}` : tx.ruta}
+        cancelar={id || copiaDe ? `${tx.ruta}/${id ?? copiaDe?.id}` : tx.ruta}
       >
         <input type="hidden" name="tipo" value={tipo} />
         {id && <input type="hidden" name="id" value={id} />}
@@ -247,6 +257,7 @@ export async function FormularioDoc({
           descuentoInicial={doc?.descuento ?? 0}
           ofrecerIva={esRI || (doc?.iva_pct ?? 0) > 0}
           ivaInicial={doc ? doc.iva_pct > 0 : esRI}
+          senaInicial={tipo === "presupuesto" ? (doc?.sena_pct ?? 0) : undefined}
         />
 
         <div className="tarjeta space-y-5">
@@ -270,7 +281,7 @@ export async function FormularioDoc({
               maxLength={1000}
               className="campo"
               defaultValue={doc?.notas ?? ""}
-              placeholder={tipo === "presupuesto" ? "Ej: Incluye materiales. Se pide una seña del 50%." : "Ej: Gracias por confiar en nosotros."}
+              placeholder={tipo === "presupuesto" ? "Ej: Incluye materiales. El trabajo lleva dos días." : "Ej: Gracias por confiar en nosotros."}
             />
           </div>
         </div>
@@ -315,6 +326,12 @@ export function TablaLineas({ doc, lineas }: { doc: Doc; lineas: Linea[] }) {
           <dt>Total</dt>
           <dd>{dinero(doc.total, doc.moneda)}</dd>
         </div>
+        {doc.tipo === "presupuesto" && doc.sena_pct > 0 && (
+          <div className="flex items-baseline justify-between gap-4 pt-1 font-semibold text-marca-700">
+            <dt>Seña para reservar ({doc.sena_pct}%)</dt>
+            <dd className="whitespace-nowrap">{dinero(montoSena(doc.total, doc.sena_pct, doc.moneda), doc.moneda)}</dd>
+          </div>
+        )}
       </dl>
     </div>
   );
@@ -331,19 +348,23 @@ export async function DetalleDoc({ tipo, id }: { tipo: Tipo; id: string }) {
   const h = await headers();
   const origen = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
   const urlPublica = `${origen}/p/${doc.token}`;
-  const [lineas, pagos, opinion] = await Promise.all([
+  const [lineas, pagos, opinion, presupuesto] = await Promise.all([
     lineasDe(doc.id),
     tipo === "cobro" ? pagosDe(doc.id) : [],
     tipo === "cobro" ? opinionDeDoc(doc.id) : null,
+    tipo === "cobro" && doc.origen_id ? obtenerDoc(negocio.id, doc.origen_id) : null,
   ]);
   const estado = estadoDoc(doc, hoy);
   const saldo = Math.max(doc.total - doc.pagado, 0);
   const cobrado = tipo === "cobro" && saldo <= 0.005;
+  const sena = tipo === "presupuesto" ? montoSena(doc.total, doc.sena_pct, doc.moneda) : 0;
+  // Primer pago de un cobro que nació de un presupuesto con seña: se propone ese monto.
+  const senaPendiente = presupuesto && doc.pagado === 0 ? Math.min(montoSena(presupuesto.total, presupuesto.sena_pct, presupuesto.moneda), saldo) : 0;
   const primerNombre = doc.cliente_nombre.split(" ")[0];
 
   const mensaje =
     tipo === "presupuesto"
-      ? `Hola ${primerNombre}! Te paso el presupuesto de ${negocio.nombre} por "${doc.titulo}".\nTotal: ${dinero(doc.total, doc.moneda)}${doc.vence ? `\nVálido hasta el ${fechaCorta(doc.vence)}` : ""}\n\nLo podés ver y aceptar acá:\n${urlPublica}`
+      ? `Hola ${primerNombre}! Te paso el presupuesto de ${negocio.nombre} por "${doc.titulo}".\nTotal: ${dinero(doc.total, doc.moneda)}${sena > 0 ? `\nSeña para reservar: ${dinero(sena, doc.moneda)} (${doc.sena_pct}%)` : ""}${doc.vence ? `\nVálido hasta el ${fechaCorta(doc.vence)}` : ""}\n\nLo podés ver y aceptar acá:\n${urlPublica}`
       : mensajeCobro(doc, negocio.nombre, urlPublica, hoy);
   const wa = linkWhatsApp(doc.cliente_telefono, mensaje);
 
@@ -410,6 +431,16 @@ ${urlPublica}#opinion`,
         )}
       </div>
 
+      {sena > 0 && doc.estado !== "rechazado" && !negocio.alias && !negocio.link_pago && (
+        <Link href="/negocio" className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-amber-950">
+          <span className="flex-1">
+            <strong className="block">Falta tu alias para cobrar la seña</strong>
+            <span className="text-sm">Cargalo en Mi negocio, así tu cliente sabe a dónde transferirte.</span>
+          </span>
+          <Icono n="derecha" className="size-5" />
+        </Link>
+      )}
+
       {/* Acción principal: una sola, bien visible. */}
       <div className="mt-4 flex flex-col gap-3">
         {abierto && (
@@ -444,7 +475,7 @@ ${urlPublica}#opinion`,
               </Link>
             ) : (
               <Link href={`/cobros/nuevo?presupuesto=${doc.id}`} className="btn btn-secundario">
-                <Icono n="cobro" /> Cobrar o anotar una seña
+                <Icono n="cobro" /> {sena > 0 ? `Cobrar o anotar la seña (${dinero(sena, doc.moneda)})` : "Cobrar o anotar una seña"}
               </Link>
             )}
           </>
@@ -467,9 +498,13 @@ ${urlPublica}#opinion`,
                     step="any"
                     required
                     className="campo"
-                    defaultValue={Math.round(saldo * 100) / 100}
+                    defaultValue={senaPendiente || Math.round(saldo * 100) / 100}
                   />
-                  <p className="ayuda">Si es una seña o un pago en partes, cambiá el monto.</p>
+                  <p className="ayuda">
+                    {senaPendiente > 0
+                      ? `Te pusimos la seña del ${presupuesto?.sena_pct}%. Si te pagó otra cosa, cambiá el monto.`
+                      : "Si es una seña o un pago en partes, cambiá el monto."}
+                  </p>
                 </div>
                 <div>
                   <label htmlFor="medio" className="etiqueta">¿Cómo te pagó?</label>
@@ -539,6 +574,11 @@ ${urlPublica}#opinion`,
         <Link href={`${tx.ruta}/${doc.id}/editar`} className="btn btn-secundario">
           <Icono n="editar" /> Editar
         </Link>
+        {tipo === "presupuesto" && (
+          <Link href={`/presupuestos/nuevo?copiar=${doc.id}`} className="btn btn-secundario">
+            <Icono n="copiar" /> Duplicar para otro cliente
+          </Link>
+        )}
         {tipo === "presupuesto" && doc.estado !== "borrador" && (
           <form action={cambiarEstadoPresupuesto}>
             <input type="hidden" name="id" value={doc.id} />

@@ -8,13 +8,13 @@ import type { InStatement } from "@libsql/client";
 import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirSesion, sesionActual } from "./auth";
 import { esConexionDelNegocio, huellaPedido } from "./conexion";
 import { avisar, avisoDePrueba } from "./avisos";
-import { CLIENTE_EJEMPLO, TIPOS_COMENTARIO } from "./datos";
+import { CLIENTE_EJEMPLO, pagadoDePresupuesto, TIPOS_COMENTARIO } from "./datos";
 import { emailLaburo, enviarEmail, textoBienvenida } from "./email";
 import { MAX_BYTES_FOTO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
 import { SLUG_VALIDO } from "./perfil";
 import { urlBase } from "./url";
 import { ejecutar, fila, lote, nuevoId } from "./db";
-import { calcularTotales, dinero, esFechaISO, hoyISO, MEDIOS_PAGO, CONDICIONES_IVA, sumarDias } from "./formato";
+import { calcularTotales, dinero, esFechaISO, hoyISO, MEDIOS_PAGO, CONDICIONES_IVA, montoSena, SENAS, sumarDias } from "./formato";
 
 /** Lo que devuelve una acción cuando hay algo para avisarle a la persona. */
 export type Resultado = { error?: string; ok?: string } | void;
@@ -373,6 +373,7 @@ export async function guardarDoc(fd: FormData): Promise<Resultado> {
   const vence = esFechaISO(texto(fd, "vence")) ? texto(fd, "vence") : null;
   const moneda = texto(fd, "moneda") === "USD" ? "USD" : "ARS";
   const notas = texto(fd, "notas", 1000);
+  const sena = tipo === "presupuesto" ? (SENAS.find((s) => s === numero(fd.get("sena_pct"))) ?? 0) : 0;
 
   let docId = id;
   const sentencias: InStatement[] = [];
@@ -385,8 +386,8 @@ export async function guardarDoc(fd: FormData): Promise<Resultado> {
     sentencias.push(
       {
         sql: `UPDATE documentos SET cliente_id = ?, titulo = ?, vence = ?, notas = ?, descuento = ?, iva_pct = ?,
-              subtotal = ?, total = ?, moneda = ? WHERE id = ?`,
-        args: [cliente.id, titulo, vence, notas, t.descuento, ivaPct, t.subtotal, t.total, moneda, id],
+              subtotal = ?, total = ?, moneda = ?, sena_pct = ? WHERE id = ?`,
+        args: [cliente.id, titulo, vence, notas, t.descuento, ivaPct, t.subtotal, t.total, moneda, sena, id],
       },
       { sql: "DELETE FROM lineas WHERE doc_id = ?", args: [id] },
     );
@@ -400,12 +401,12 @@ export async function guardarDoc(fd: FormData): Promise<Resultado> {
     );
     sentencias.push({
       sql: `INSERT INTO documentos (id, negocio_id, tipo, numero, cliente_id, trabajo_id, origen_id, titulo, estado,
-              fecha, vence, notas, descuento, iva_pct, subtotal, total, moneda, token)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'borrador', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              fecha, vence, notas, descuento, iva_pct, subtotal, total, moneda, sena_pct, token)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'borrador', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         docId, negocio.id, tipo, sig?.n ?? 1, cliente.id,
         texto(fd, "trabajo_id") || null, texto(fd, "origen_id") || null,
-        titulo, hoyISO(), vence, notas, t.descuento, ivaPct, t.subtotal, t.total, moneda,
+        titulo, hoyISO(), vence, notas, t.descuento, ivaPct, t.subtotal, t.total, moneda, sena,
         randomBytes(16).toString("hex"),
       ],
     });
@@ -482,8 +483,8 @@ export async function responderPresupuesto(fd: FormData) {
     [respuesta, motivo, token],
   );
   if (r.rowsAffected > 0) {
-    const d = await fila<{ id: string; negocio_id: string; titulo: string; total: number; moneda: string; cliente: string }>(
-      `SELECT d.id, d.negocio_id, d.titulo, d.total, d.moneda, c.nombre AS cliente
+    const d = await fila<{ id: string; negocio_id: string; titulo: string; total: number; moneda: string; sena_pct: number; cliente: string }>(
+      `SELECT d.id, d.negocio_id, d.titulo, d.total, d.moneda, d.sena_pct, c.nombre AS cliente
        FROM documentos d JOIN clientes c ON c.id = d.cliente_id WHERE d.token = ?`,
       [token],
     );
@@ -494,7 +495,7 @@ export async function responderPresupuesto(fd: FormData) {
           ? {
               tipo: "aceptado",
               titulo: `✅ ${d.cliente} aceptó tu presupuesto`,
-              texto: `"${d.titulo}" por ${dinero(d.total, d.moneda)}. Tocá para agendar el trabajo.`,
+              texto: `"${d.titulo}" por ${dinero(d.total, d.moneda)}.${d.sena_pct > 0 ? ` Seña: ${dinero(montoSena(d.total, d.sena_pct, d.moneda), d.moneda)}.` : ""} Tocá para agendar el trabajo.`,
               enlace: `/presupuestos/${d.id}`,
             }
           : {
@@ -536,6 +537,39 @@ export async function clienteAvisaPago(token: string) {
     enlace,
   });
   actualizar();
+}
+
+/** El cliente aceptó un presupuesto con seña y toca "Avisar que ya pagué la seña". */
+export async function clienteAvisaSena(token: string) {
+  if (!/^[a-f0-9]{32}$/.test(token)) return;
+  const d = await fila<{ id: string; negocio_id: string; titulo: string; total: number; moneda: string; sena_pct: number; cliente: string }>(
+    `SELECT d.id, d.negocio_id, d.titulo, d.total, d.moneda, d.sena_pct, c.nombre AS cliente
+     FROM documentos d JOIN clientes c ON c.id = d.cliente_id
+     WHERE d.token = ? AND d.tipo = 'presupuesto' AND d.estado = 'aprobado' AND d.sena_pct > 0`,
+    [token],
+  );
+  if (!d || (await esElDueno(d.negocio_id))) return;
+  const sena = montoSena(d.total, d.sena_pct, d.moneda);
+  if ((await pagadoDePresupuesto(d.negocio_id, d.id)) >= sena - 0.005) return;
+  const enlace = `/presupuestos/${d.id}`;
+  const reciente = await fila(
+    "SELECT 1 AS x FROM avisos WHERE enlace = ? AND tipo = 'pago' AND creado > datetime('now', '-10 minutes')",
+    [enlace],
+  );
+  if (reciente) return;
+  await avisar(d.negocio_id, {
+    tipo: "pago",
+    titulo: `💰 ${d.cliente} dice que ya te pagó la seña`,
+    texto: `"${d.titulo}": ${dinero(sena, d.moneda)}. Fijate si te llegó y anotala.`,
+    enlace,
+  });
+  actualizar();
+}
+
+/** Lo mismo, desde un formulario (cuando el negocio no cargó su WhatsApp). */
+export async function clienteAvisaSenaForm(fd: FormData): Promise<Resultado> {
+  await clienteAvisaSena(texto(fd, "token", 64));
+  return { ok: "Listo, ya le avisamos. ¡Gracias!" };
 }
 
 /** Lo mismo, desde un formulario (cuando el negocio no cargó su WhatsApp). */

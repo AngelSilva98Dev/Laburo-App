@@ -48,6 +48,14 @@ const PREGUNTAS: [string, string][] = [
     "¿Cómo actualizo los precios cuando sube todo?",
     "Entrá a Lista de precios y usá “Actualizar todos los precios juntos”. Ponés el porcentaje y listo.",
   ],
+  [
+    "¿Cómo pido una seña?",
+    "Al armar el presupuesto, elegí el porcentaje en “¿Pedís seña para reservar?”. Cuando tu cliente acepta, ve el monto y tu alias para pagarla. Cuando te llegue la plata, anotala desde “Cobrar o anotar la seña”.",
+  ],
+  [
+    "¿Puedo usar un presupuesto que ya hice para otro cliente?",
+    "Sí. Abrí el presupuesto y tocá “Duplicar para otro cliente”. Se copia todo: elegís el cliente, cambiás lo que haga falta y lo guardás.",
+  ],
   ["¿Puedo presupuestar en dólares?", "Sí. Al armar el presupuesto, abrí “Más opciones” y elegí dólares."],
 ];
 

@@ -16,10 +16,10 @@ export async function GET() {
     ),
     filas<{
       tipo: string; numero: number; fecha: string; vence: string | null; cliente: string; titulo: string; estado: string;
-      moneda: string; subtotal: number; descuento: number; iva_pct: number; total: number; pagado: number;
+      moneda: string; subtotal: number; descuento: number; iva_pct: number; total: number; sena_pct: number; pagado: number;
     }>(
       `SELECT d.tipo, d.numero, d.fecha, d.vence, c.nombre AS cliente, d.titulo, d.estado, d.moneda,
-         d.subtotal, d.descuento, d.iva_pct, d.total,
+         d.subtotal, d.descuento, d.iva_pct, d.total, d.sena_pct,
          COALESCE((SELECT SUM(p.monto) FROM pagos p WHERE p.doc_id = d.id), 0) AS pagado
        FROM documentos d JOIN clientes c ON c.id = d.cliente_id
        WHERE d.negocio_id = ? ORDER BY d.tipo, d.numero`,
@@ -65,11 +65,11 @@ export async function GET() {
         { titulo: "N°", ancho: 7 }, { titulo: "Fecha", ancho: 12 }, { titulo: "Vale hasta", ancho: 12 }, { titulo: "Cliente", ancho: 26 },
         { titulo: "Trabajo", ancho: 34 }, { titulo: "Estado", ancho: 14 }, { titulo: "Moneda", ancho: 9 },
         { titulo: "Subtotal", plata: true, ancho: 14 }, { titulo: "Descuento", plata: true, ancho: 12 }, { titulo: "IVA %", ancho: 7 },
-        { titulo: "Total", plata: true, ancho: 14 },
+        { titulo: "Total", plata: true, ancho: 14 }, { titulo: "Seña %", ancho: 8 },
       ],
       filas: presupuestos.map((d) => [
         d.numero, fechaCorta(d.fecha), fechaCorta(d.vence), d.cliente, d.titulo, estadoPres[d.estado] ?? d.estado, moneda(d.moneda),
-        d.subtotal, d.descuento, d.iva_pct, d.total,
+        d.subtotal, d.descuento, d.iva_pct, d.total, d.sena_pct,
       ]),
     },
     {

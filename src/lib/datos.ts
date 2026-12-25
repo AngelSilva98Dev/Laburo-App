@@ -75,6 +75,8 @@ export type Doc = {
   token: string;
   ultimo_recordatorio: string;
   motivo_rechazo: string;
+  /** Seña que se pide al aceptar, en % del total (0 = no se pide). Solo en presupuestos. */
+  sena_pct: number;
   cliente_nombre: string;
   cliente_telefono: string;
   pagado: number;
@@ -177,6 +179,16 @@ export function cobroExistente(negocioId: string, campo: "trabajo_id" | "origen_
     `SELECT id FROM documentos WHERE negocio_id = ? AND tipo = 'cobro' AND ${campo} = ?`,
     [negocioId, id],
   );
+}
+
+/** Lo que el cliente ya pagó de un presupuesto aceptado (sirve para saber si pagó la seña). */
+export async function pagadoDePresupuesto(negocioId: string, presupuestoId: string) {
+  const r = await fila<{ pagado: number }>(
+    `SELECT COALESCE(SUM(p.monto), 0) AS pagado FROM pagos p JOIN documentos d ON d.id = p.doc_id
+     WHERE d.negocio_id = ? AND d.tipo = 'cobro' AND d.origen_id = ?`,
+    [negocioId, presupuestoId],
+  );
+  return Number(r?.pagado ?? 0);
 }
 
 export function trabajoDePresupuesto(negocioId: string, presupuestoId: string) {

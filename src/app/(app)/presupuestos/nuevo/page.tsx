@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Nuevo presupuesto" };
 export default async function NuevoPresupuesto({
   searchParams,
 }: {
-  searchParams: Promise<{ cliente?: string; presupuesto?: string; trabajo?: string }>;
+  searchParams: Promise<{ cliente?: string; presupuesto?: string; trabajo?: string; copiar?: string }>;
 }) {
   return <FormularioDoc tipo="presupuesto" desde={await searchParams} />;
 }

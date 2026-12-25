@@ -194,6 +194,8 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["documentos", "motivo_rechazo", "TEXT DEFAULT ''"],
   // 1 cuando ya se avisó al trabajador que este presupuesto lleva días sin respuesta (para no repetirlo).
   ["documentos", "aviso_seguimiento", "INTEGER DEFAULT 0"],
+  // Seña que se pide para reservar, en % del total (0 = no se pide). Solo en presupuestos.
+  ["documentos", "sena_pct", "INTEGER DEFAULT 0"],
   // Última vez que la persona usó la app (se actualiza como mucho una vez por hora).
   ["usuarios", "ultimo_uso", "TEXT DEFAULT ''"],
   // Identificador de la cuenta de Google con la que entra (vacío si entra solo con email y contraseña).
