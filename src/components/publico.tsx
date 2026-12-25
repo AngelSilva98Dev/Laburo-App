@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Luces } from "./fiestas";
 import { Logo } from "./logo";
 import { REDES, RUBROS } from "@/lib/seo";
 
@@ -13,6 +14,7 @@ export function MarcoPublico({ children }: { children: React.ReactNode }) {
           <Link href="/registrarse" className="btn btn-primario btn-chico">Crear cuenta</Link>
         </div>
       </header>
+      <Luces />
       <main>{children}</main>
       <PiePublico />
     </div>

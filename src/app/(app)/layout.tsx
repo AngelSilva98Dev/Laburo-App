@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BotonAccion } from "@/components/formulario";
+import { Luces } from "@/components/fiestas";
 import { Logo } from "@/components/logo";
 import { SelectorTema } from "@/components/selector-tema";
 import { EnlaceAdmin } from "@/components/enlace-admin";
@@ -22,6 +23,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Computadora: menú a la izquierda */}
       <aside className="no-imprimir sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-superficie p-4 md:flex">
         <Link href="/inicio" className="mb-6 px-2 pt-1"><Logo /></Link>
+        <Luces className="-mx-4 -mt-4 mb-3 shrink-0" />
         <Suspense>
           <MenuLateral />
         </Suspense>
@@ -47,6 +49,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Icono n="menu" /> Más
           </Link>
         </header>
+        <div className="md:hidden"><Luces /></div>
 
         <main id="contenido" className="mx-auto max-w-3xl px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-12">
           {children}

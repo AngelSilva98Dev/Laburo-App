@@ -6,6 +6,8 @@
  * por defecto, incluidos los clientes que abren un presupuesto.
  */
 
+import { FIESTA_DESDE, FIESTA_HASTA } from "./fiestas";
+
 export type Tema = "claro" | "oscuro" | "auto";
 export const CLAVE_TEMA = "tema";
 export const EVENTO_TEMA = "laburo:tema";
@@ -38,6 +40,9 @@ export const SCRIPT_TEMA = `(function () {
     meta.content = d.dataset.tema === "oscuro" ? "${COLOR_BARRA.oscuro}" : "${COLOR_BARRA.claro}";
   }
   aplicar();
+  // Decoración de fin de año, según la fecha de Argentina (UTC-3). Ver src/lib/fiestas.ts.
+  var dia = new Date(Date.now() - 108e5).toISOString().slice(5, 10);
+  if (dia >= "${FIESTA_DESDE}" || dia <= "${FIESTA_HASTA}") d.dataset.fiesta = "si";
   if (m.addEventListener) m.addEventListener("change", aplicar);
   window.addEventListener("${EVENTO_TEMA}", aplicar);
   window.addEventListener("storage", aplicar);

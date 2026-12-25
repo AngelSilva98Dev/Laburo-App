@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActivarAvisos } from "@/components/activar-avisos";
+import { SaludoFiestas } from "@/components/fiestas";
 import { BotonAccion } from "@/components/formulario";
 import { FilaTrabajo } from "@/components/trabajos";
 import { Icono, TituloSeccion, type NombreIcono } from "@/components/ui";
@@ -111,6 +112,8 @@ export default async function Inicio() {
           </ul>
         </section>
       )}
+
+      <SaludoFiestas hoy={hoy} />
 
       {/* Lo más importante primero: la plata y lo que espera respuesta. */}
       <div className="grid grid-cols-2 gap-3">
