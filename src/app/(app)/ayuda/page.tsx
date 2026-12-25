@@ -56,6 +56,10 @@ const PREGUNTAS: [string, string][] = [
     "¿Puedo usar un presupuesto que ya hice para otro cliente?",
     "Sí. Abrí el presupuesto y tocá “Duplicar para otro cliente”. Se copia todo: elegís el cliente, cambiás lo que haga falta y lo guardás.",
   ],
+  [
+    "¿Cómo pongo mi logo en los presupuestos?",
+    "Entrá a Mi negocio y tocá “Subir mi logo”. Aparece solo en todos tus presupuestos y cobros, también en los que ya mandaste.",
+  ],
   ["¿Puedo presupuestar en dólares?", "Sí. Al armar el presupuesto, abrí “Más opciones” y elegí dólares."],
 ];
 

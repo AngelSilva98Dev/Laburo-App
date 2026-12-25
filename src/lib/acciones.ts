@@ -10,7 +10,7 @@ import { esConexionDelNegocio, huellaPedido } from "./conexion";
 import { avisar, avisoDePrueba } from "./avisos";
 import { CLIENTE_EJEMPLO, pagadoDePresupuesto, TIPOS_COMENTARIO } from "./datos";
 import { emailLaburo, enviarEmail, textoBienvenida } from "./email";
-import { MAX_BYTES_FOTO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
+import { MAX_BYTES_FOTO, MAX_BYTES_LOGO, MAX_FOTOS_POR_TRABAJO } from "./fotos";
 import { SLUG_VALIDO } from "./perfil";
 import { urlBase } from "./url";
 import { ejecutar, fila, lote, nuevoId } from "./db";
@@ -806,6 +806,34 @@ export async function guardarTrabajo(fd: FormData): Promise<Resultado> {
   }
   actualizar();
   redirect(`/trabajos/${destino}`);
+}
+
+/* ───────────── Logo del negocio ───────────── */
+
+export async function subirLogo(fd: FormData): Promise<Resultado> {
+  const { negocio } = await requerirSesion();
+  const archivo = fd.get("logo");
+  if (!(archivo instanceof Blob) || archivo.size === 0) return { error: "No llegó el logo. Probá de nuevo." };
+  if (archivo.size > MAX_BYTES_LOGO) return { error: "El logo es muy pesado. Probá con otra imagen." };
+  const datos = new Uint8Array(await archivo.arrayBuffer());
+  // Tiene que ser un JPEG de verdad (el celular lo convierte antes de subirlo).
+  if (datos[0] !== 0xff || datos[1] !== 0xd8 || datos[2] !== 0xff) return { error: "Ese archivo no es una imagen." };
+  const id = nuevoId();
+  await lote([
+    { sql: "DELETE FROM logos WHERE negocio_id = ?", args: [negocio.id] },
+    { sql: "INSERT INTO logos (id, negocio_id, datos) VALUES (?, ?, ?)", args: [id, negocio.id, datos] },
+    { sql: "UPDATE negocios SET logo_id = ? WHERE id = ?", args: [id, negocio.id] },
+  ]);
+  actualizar();
+}
+
+export async function borrarLogo() {
+  const { negocio } = await requerirSesion();
+  await lote([
+    { sql: "DELETE FROM logos WHERE negocio_id = ?", args: [negocio.id] },
+    { sql: "UPDATE negocios SET logo_id = '' WHERE id = ?", args: [negocio.id] },
+  ]);
+  actualizar();
 }
 
 /* ───────────── Fotos del trabajo ───────────── */

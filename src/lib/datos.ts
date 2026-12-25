@@ -26,6 +26,8 @@ export type Negocio = {
   perfil_descripcion: string;
   perfil_zona: string;
   perfil_fotos: number;
+  /** Id del logo (se ve en /logo/<id>), o "" si no subió ninguno. */
+  logo_id: string;
 };
 
 export type Cliente = {

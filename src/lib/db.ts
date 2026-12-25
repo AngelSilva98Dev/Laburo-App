@@ -152,6 +152,12 @@ CREATE TABLE IF NOT EXISTS fotos (
   creado TEXT DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_fotos_trabajo ON fotos(trabajo_id, etapa, creado);
+CREATE TABLE IF NOT EXISTS logos (
+  id TEXT PRIMARY KEY,
+  negocio_id TEXT NOT NULL UNIQUE REFERENCES negocios(id),
+  datos BLOB NOT NULL,
+  creado TEXT DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS opiniones (
   id TEXT PRIMARY KEY,
   negocio_id TEXT NOT NULL REFERENCES negocios(id),
@@ -211,6 +217,8 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["negocios", "perfil_zona", "TEXT DEFAULT ''"],
   // 1 si eligió mostrar las fotos de "después" de sus trabajos en el perfil.
   ["negocios", "perfil_fotos", "INTEGER DEFAULT 0"],
+  // Logo del negocio (tabla logos). Cambia en cada subida, así el celular del cliente no muestra el viejo.
+  ["negocios", "logo_id", "TEXT DEFAULT ''"],
   // Cuándo se le mandó el último mail de "hace rato que no entrás" (uno por cada racha sin usar la app).
   ["usuarios", "recordatorio_enviado", "TEXT DEFAULT ''"],
   // 1 si pidió no recibir más esos mails (link al pie del mail).

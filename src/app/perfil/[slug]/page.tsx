@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { GrillaFotos } from "@/components/fotos";
+import { LogoNegocio } from "@/components/logo-negocio";
 import { Icono } from "@/components/ui";
 import { sesionActual } from "@/lib/auth";
 import { linkWhatsApp } from "@/lib/formato";
@@ -49,9 +50,13 @@ export default async function Perfil({ params }: Props) {
 
       <section className="tarjeta p-5 sm:p-8">
         <div className="flex items-center gap-4">
-          <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-marca-600 text-3xl font-bold text-white" aria-hidden="true">
-            {n.nombre.trim().charAt(0).toUpperCase()}
-          </span>
+          {n.logo_id ? (
+            <LogoNegocio id={n.logo_id} nombre={n.nombre} className="max-h-20 max-w-32" />
+          ) : (
+            <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-marca-600 text-3xl font-bold text-white" aria-hidden="true">
+              {n.nombre.trim().charAt(0).toUpperCase()}
+            </span>
+          )}
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight break-words">{n.nombre}</h1>
             {n.rubro && <p className="text-suave">{n.rubro}</p>}

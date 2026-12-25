@@ -5,6 +5,7 @@ import type { Doc } from "./datos";
 
 export const MAX_FOTOS_POR_TRABAJO = 12;
 export const MAX_BYTES_FOTO = 1_500_000;
+export const MAX_BYTES_LOGO = 400_000;
 
 export type Foto = { id: string; etapa: "antes" | "despues"; creado: string };
 

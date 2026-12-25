@@ -5,6 +5,7 @@ import { after, connection } from "next/server";
 import { TablaLineas } from "@/components/documentos";
 import { GrillaFotos } from "@/components/fotos";
 import { BotonAccion, BotonCopiar, BotonImprimir, BotonWhatsApp, Formulario } from "@/components/formulario";
+import { LogoNegocio } from "@/components/logo-negocio";
 import { Icono } from "@/components/ui";
 import { sesionActual } from "@/lib/auth";
 import { anotarConexion, huellaPedido } from "@/lib/conexion";
@@ -101,7 +102,8 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
 
       <article className="tarjeta p-5 sm:p-8">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-200 pb-5">
-          <div>
+          <div className="min-w-0">
+            <LogoNegocio id={negocio.logo_id} nombre={negocio.nombre} className="mb-3 max-h-24 max-w-56" />
             <p className="text-2xl font-bold tracking-tight">{negocio.nombre}</p>
             {negocio.rubro && <p className="text-suave">{negocio.rubro}</p>}
             <p className="mt-1 text-sm text-suave">

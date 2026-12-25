@@ -1,6 +1,6 @@
 /**
  * Guías "cuánto cobrar" por rubro: cómo se cobra cada oficio y qué sube o baja el precio.
- * No tiene montos: con la inflación quedan viejos enseguida, así que la guía enseña a calcular el propio.
+ * Los montos publicados por cámaras y universidades están aparte, en referencias.ts, con su fuente y su fecha.
  */
 
 export type GuiaPrecio = {

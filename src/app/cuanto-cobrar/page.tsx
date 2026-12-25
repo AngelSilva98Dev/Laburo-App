@@ -9,7 +9,7 @@ import { jsonLd, OG_IMAGEN, RUBROS, SITIO } from "@/lib/seo";
 
 const TITULO = "Cuánto cobrar por tu trabajo: calculadora de precio por hora";
 const DESCRIPCION =
-  "Calculadora gratis: poné tus gastos y cuánto querés ganar, y sabé cuánto cobrar la hora. Con guías para electricistas, plomeros, pintores, albañiles, fotógrafos y más.";
+  "Calculadora gratis: poné tus gastos y cuánto querés ganar, y sabé cuánto cobrar la hora. Con guías y precios de referencia para electricistas, plomeros, pintores, albañiles, fotógrafos y más.";
 
 export const metadata: Metadata = {
   title: { absolute: `${TITULO} | Laburo` },

@@ -27,8 +27,7 @@ export function CalculoPorHora() {
     <section className="mt-12">
       <h2 className="text-2xl font-bold sm:text-3xl">Cómo se calcula el precio por hora</h2>
       <p className="mt-3 text-suave">
-        Los precios cambian todos los meses, así que una lista de precios queda vieja enseguida. Lo que sirve siempre es saber cuál es tu
-        número mínimo. La calculadora hace esta cuenta, en 4 pasos:
+        Los precios cambian todos los meses y ninguna lista conoce tus gastos. Lo que sirve siempre es saber cuál es tu número mínimo. La calculadora hace esta cuenta, en 4 pasos:
       </p>
       <ol className="mt-5 space-y-4">
         {PASOS_CALCULO.map((p, i) => (

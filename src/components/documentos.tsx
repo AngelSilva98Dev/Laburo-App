@@ -455,6 +455,11 @@ ${urlPublica}#opinion`,
                 <Icono n="check" /> El cliente me dijo que sí
               </BotonAccion>
             </form>
+            {!negocio.logo_id && (
+              <Link href="/negocio#logo" className="flex min-h-11 items-center justify-center gap-2 font-semibold text-marca-700 underline underline-offset-2">
+                <Icono n="camara" className="size-5" /> Ponele tu logo a este presupuesto
+              </Link>
+            )}
           </>
         )}
 
