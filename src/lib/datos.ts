@@ -28,6 +28,8 @@ export type Negocio = {
   perfil_fotos: number;
   /** Id del logo (se ve en /logo/<id>), o "" si no subió ninguno. */
   logo_id: string;
+  /** Color de lo que ven sus clientes (ver colores.ts), o "" si dejó el azul. */
+  color: string;
 };
 
 export type Cliente = {

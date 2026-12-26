@@ -219,6 +219,8 @@ const COLUMNAS_NUEVAS: [tabla: string, columna: string, definicion: string][] = 
   ["negocios", "perfil_fotos", "INTEGER DEFAULT 0"],
   // Logo del negocio (tabla logos). Cambia en cada subida, así el celular del cliente no muestra el viejo.
   ["negocios", "logo_id", "TEXT DEFAULT ''"],
+  // Color de sus presupuestos (ver colores.ts). "" es el azul de Laburo.
+  ["negocios", "color", "TEXT DEFAULT ''"],
   // Cuándo se le mandó el último mail de "hace rato que no entrás" (uno por cada racha sin usar la app).
   ["usuarios", "recordatorio_enviado", "TEXT DEFAULT ''"],
   // 1 si pidió no recibir más esos mails (link al pie del mail).

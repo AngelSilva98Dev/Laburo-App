@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Formulario } from "@/components/formulario";
+import { SelectorColor } from "@/components/selector-color";
 import { SubirLogo } from "@/components/subir-logo";
 import { Encabezado, Icono } from "@/components/ui";
 import { guardarNegocio } from "@/lib/acciones";
@@ -16,6 +17,7 @@ export default async function MiNegocio() {
       <Encabezado titulo="Mi negocio" bajada="Estos datos aparecen en los presupuestos y cobros que ven tus clientes." />
 
       <SubirLogo logoId={n.logo_id} nombre={n.nombre} />
+      <SelectorColor inicial={n.color ?? ""} nombre={n.nombre} />
 
       <Formulario accion={guardarNegocio} boton="Guardar cambios">
         <div className="tarjeta space-y-5">

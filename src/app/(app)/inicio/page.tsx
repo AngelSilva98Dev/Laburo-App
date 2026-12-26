@@ -11,7 +11,7 @@ import { requerirSesion } from "@/lib/auth";
 import { avisosSinLeer, clavesPush } from "@/lib/avisos";
 import { cobrosAtrasados, presupuestosSinRespuesta, primerosPasos, resumen, trabajosEntre } from "@/lib/datos";
 import { dinero, fechaLarga, hoyISO, sumarDias } from "@/lib/formato";
-import { cobradoPorMes } from "@/lib/numeros";
+import { cobradoPorMes, nombreMes, sumarMeses } from "@/lib/numeros";
 
 export const metadata: Metadata = { title: "Inicio" };
 
@@ -22,20 +22,26 @@ const ATAJOS: { href: string; texto: string; icono: NombreIcono }[] = [
   { href: "/clientes/nuevo", texto: "Agregar un cliente", icono: "clientes" },
 ];
 
+/** Las demás quedan en un desplegable, así lo que cobró se ve sin bajar. */
+const AVISOS_A_LA_VISTA = 2;
+
 export default async function Inicio() {
   const { usuario, negocio } = await requerirSesion();
   const hoy = hoyISO();
-  const [r, proximos, avisos, claves, atrasados, esteMes, sinRespuesta, pasos] = await Promise.all([
+  const mes = hoy.slice(0, 7);
+  const [r, proximos, avisos, claves, atrasados, porMes, sinRespuesta, pasos] = await Promise.all([
     resumen(negocio.id),
     trabajosEntre(negocio.id, hoy, sumarDias(hoy, 1)),
     avisosSinLeer(negocio.id),
     clavesPush(),
     cobrosAtrasados(negocio.id, hoy),
-    cobradoPorMes(negocio.id, hoy.slice(0, 7)),
+    cobradoPorMes(negocio.id, sumarMeses(mes, -1)),
     presupuestosSinRespuesta(negocio.id, hoy),
     primerosPasos(negocio.id),
   ]);
-  const cobradoMes = esteMes.find((f) => f.moneda === "ARS")?.total ?? 0;
+  const enPesos = (m: string) => porMes.find((f) => f.mes === m && f.moneda === "ARS")?.total ?? 0;
+  const cobradoMes = enPesos(mes);
+  const mesAnterior = enPesos(sumarMeses(mes, -1));
   const sinRecordarHoy = atrasados.filter((d) => d.ultimo_recordatorio !== hoy);
   const paraInsistir = sinRespuesta.filter((d) => d.ultimo_recordatorio !== hoy);
   const deHoy = proximos.filter((t) => t.fecha === hoy && t.estado !== "cancelado");
@@ -62,6 +68,33 @@ export default async function Inicio() {
   ];
   const hechos = PASOS.filter((p) => p.hecho).length;
   const actual = PASOS.findIndex((p) => !p.hecho);
+
+  const filaAviso = (a: (typeof avisos)[number]) => (
+    <li key={a.id}>
+      <form action={abrirAviso}>
+        <input type="hidden" name="id" value={a.id} />
+        <button type="submit" className="fila w-full cursor-pointer text-left">
+          <span
+            className={`grid size-11 shrink-0 place-items-center rounded-full ${
+              a.tipo === "rechazado"
+                ? "bg-red-100 text-red-800"
+                : a.tipo === "seguimiento"
+                  ? "bg-amber-100 text-amber-900"
+                  : "bg-emerald-100 text-emerald-900"
+            }`}
+            aria-hidden="true"
+          >
+            <Icono n={a.tipo === "pago" ? "cobro" : a.tipo === "rechazado" || a.tipo === "seguimiento" ? "presupuesto" : "check"} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{a.titulo.replace(/^\P{L}+/u, "")}</span>
+            <span className="block text-sm text-suave">{a.texto}</span>
+          </span>
+          <Icono n="derecha" className="size-5 text-slate-400" />
+        </button>
+      </form>
+    </li>
+  );
 
   const atajos = (lista: typeof ATAJOS) => (
     <ul className="grid grid-cols-2 gap-3">
@@ -129,64 +162,51 @@ export default async function Inicio() {
               </BotonAccion>
             </form>
           </div>
-          <ul className="lista">
-            {avisos.map((a) => (
-              <li key={a.id}>
-                <form action={abrirAviso}>
-                  <input type="hidden" name="id" value={a.id} />
-                  <button type="submit" className="fila w-full cursor-pointer text-left">
-                    <span
-                      className={`grid size-11 shrink-0 place-items-center rounded-full ${
-                        a.tipo === "rechazado"
-                          ? "bg-red-100 text-red-800"
-                          : a.tipo === "seguimiento"
-                            ? "bg-amber-100 text-amber-900"
-                            : "bg-emerald-100 text-emerald-900"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Icono n={a.tipo === "pago" ? "cobro" : a.tipo === "rechazado" || a.tipo === "seguimiento" ? "presupuesto" : "check"} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{a.titulo.replace(/^\P{L}+/u, "")}</span>
-                      <span className="block text-sm text-suave">{a.texto}</span>
-                    </span>
-                    <Icono n="derecha" className="size-5 text-slate-400" />
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
+          <ul className="lista">{avisos.slice(0, AVISOS_A_LA_VISTA).map(filaAviso)}</ul>
+          {avisos.length > AVISOS_A_LA_VISTA && (
+            <details className="desplegable mt-1">
+              <summary className="px-1">
+                {avisos.length === AVISOS_A_LA_VISTA + 1 ? "Ver 1 novedad más" : `Ver ${avisos.length - AVISOS_A_LA_VISTA} novedades más`}
+              </summary>
+              <ul className="lista">{avisos.slice(AVISOS_A_LA_VISTA).map(filaAviso)}</ul>
+            </details>
+          )}
         </section>
       )}
 
-      <SaludoFiestas hoy={hoy} />
-
-      {/* Lo más importante primero: la plata y lo que espera respuesta. */}
+      {/* Un solo protagonista: lo que ya ganó. Lo que falta cobrar y responder va más chico, abajo. */}
+      {cobradoMes > 0 && (
+        <Link href="/numeros" className="mb-3 block rounded-2xl bg-cobrado p-5 text-white transition active:scale-[0.99]">
+          <span className="block text-white/85">Este mes cobraste</span>
+          <span className="block text-4xl font-bold tracking-tight break-words sm:text-5xl">{dinero(cobradoMes)}</span>
+          {mesAnterior > 0 && cobradoMes > mesAnterior && (
+            <span className="mt-1 block font-semibold">Ya superaste lo que cobraste en {nombreMes(sumarMeses(mes, -1)).split(" ")[0].toLowerCase()}</span>
+          )}
+          <span className="mt-3 flex items-center gap-1 text-sm font-semibold">
+            Ver cuánto gané <Icono n="derecha" className="size-4" />
+          </span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <Link href="/cobros" className="tarjeta block transition hover:border-marca-200">
           <p className="text-sm font-medium text-suave">Te deben</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight break-words">{dinero(pesos?.saldo ?? 0)}</p>
+          <p className="mt-1 text-xl font-bold tracking-tight break-words">{dinero(pesos?.saldo ?? 0)}</p>
           {dolares && <p className="font-semibold">+ {dinero(dolares.saldo, "USD")}</p>}
           <p className="mt-1 text-sm font-semibold text-marca-700">Ver cobros</p>
         </Link>
         <Link href="/presupuestos" className="tarjeta block transition hover:border-marca-200">
-          <p className="text-sm font-medium text-suave">Presupuestos sin respuesta</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight">{r.presupuestosEsperando}</p>
+          <p className="text-sm font-medium text-suave">Esperan respuesta</p>
+          <p className="mt-1 text-xl font-bold tracking-tight">{r.presupuestosEsperando}</p>
           <p className="mt-1 text-sm font-semibold text-marca-700">Ver presupuestos</p>
         </Link>
       </div>
-      <Link href="/numeros" className="tarjeta mt-3 flex items-center gap-3 transition hover:border-marca-200">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-marca-100 text-marca-700">
-          <Icono n="subir" />
-        </span>
-        <span className="flex-1">
-          <span className="block text-sm text-suave">Este mes cobraste</span>
-          <span className="block text-xl font-bold">{dinero(cobradoMes)}</span>
-        </span>
-        <span className="text-sm font-semibold text-marca-700">Cuánto gané</span>
-        <Icono n="derecha" className="size-5 text-marca-700" />
-      </Link>
+      {cobradoMes === 0 && (
+        <Link href="/numeros" className="tarjeta mt-3 flex items-center gap-3 transition hover:border-marca-200">
+          <span className="flex-1 text-suave">Todavía no anotaste cobros este mes.</span>
+          <span className="text-sm font-semibold text-marca-700">Cuánto gané</span>
+          <Icono n="derecha" className="size-5 text-marca-700" />
+        </Link>
+      )}
 
       {sinRecordarHoy.length > 0 && (
         <Link
@@ -229,6 +249,10 @@ export default async function Inicio() {
       )}
 
       <ActivarAvisos clavePublica={claves.publica} variante="banner" />
+
+      <div className="mt-4">
+        <SaludoFiestas hoy={hoy} />
+      </div>
 
       {actual >= 0 && (
         <section aria-labelledby="primeros-pasos" className="mt-4 rounded-2xl border-2 border-marca-200 bg-marca-50 p-5">

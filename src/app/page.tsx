@@ -72,7 +72,7 @@ export default function Portada() {
               Hacé presupuestos, agendá y cobrá tus trabajos desde el celular.
             </h1>
             <p className="mt-4 text-xl text-suave">
-              Laburo es la app gratis para mandar presupuestos por WhatsApp, ordenar tu agenda y saber quién te debe. Si le pasás presupuestos a tus clientes, es para vos, sin importar a qué te dediques. Sin planillas, sin papelitos y sin complicarte.
+              Si le pasás presupuestos a tus clientes, Laburo es para vos. Se mandan por WhatsApp y te los aceptan con un toque.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/registrarse" className="btn btn-primario text-lg">Crear mi cuenta gratis</Link>

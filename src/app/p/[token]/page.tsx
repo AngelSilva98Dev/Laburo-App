@@ -76,9 +76,9 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
   );
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
+    <main data-color={negocio.color ?? ""} className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
       {esDueno && (
-        <div className="no-imprimir mb-4 rounded-xl border-2 border-marca-200 bg-marca-50 px-4 py-3 text-marca-900">
+        <div className="no-imprimir mb-4 rounded-xl border-2 border-slate-300 bg-slate-100 px-4 py-3">
           <p className="flex items-center gap-2 font-bold"><Icono n="ojo" /> Vista previa: así lo ve tu cliente</p>
           <p className="mt-1 text-sm">Los botones para aceptar, avisar el pago y dejar una opinión los usa solo tu cliente desde su celular.</p>
         </div>
@@ -100,7 +100,7 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
       )}
       {pagado && <p className="aviso-ok no-imprimir mb-4 flex items-center gap-2 text-lg"><Icono n="check" /> Este trabajo ya está pago. ¡Gracias!</p>}
 
-      <article className="tarjeta p-5 sm:p-8">
+      <article className="tarjeta border-t-8 border-t-marca-600 p-5 sm:p-8">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-200 pb-5">
           <div className="min-w-0">
             <LogoNegocio id={negocio.logo_id} nombre={negocio.nombre} className="mb-3 max-h-24 max-w-56" />
@@ -127,6 +127,11 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
           <p className="text-sm text-suave">Para</p>
           <p className="font-semibold">{doc.cliente_nombre}</p>
           <p className="mt-3 text-xl font-bold">{doc.titulo}</p>
+          {/* Lo primero que se busca es el precio. En papel no hace falta: está el total al pie del detalle. */}
+          <div className={`no-imprimir mt-4 rounded-2xl p-4 ${aceptado || pagado ? "bg-emerald-50 text-emerald-900" : "bg-marca-50 text-marca-900"}`}>
+            <p className="font-medium">{esPresupuesto ? "Total" : pagado ? "Pagado" : doc.pagado > 0 ? "Falta pagar" : "Total a pagar"}</p>
+            <p className="text-4xl font-bold tracking-tight break-words">{dinero(esPresupuesto || pagado ? doc.total : saldo, doc.moneda)}</p>
+          </div>
         </div>
 
         <TablaLineas doc={doc} lineas={lineas} />
@@ -176,23 +181,27 @@ export default async function DocumentoPublico({ params }: { params: Promise<{ t
         </section>
       )}
 
+      {/* Aceptar: queda a mano, pegado abajo, mientras el cliente lee. Al llegar al final se acomoda en su lugar. */}
+      {puedeResponder && (
+        <form
+          action={responderPresupuesto}
+          className="no-imprimir sticky bottom-3 z-10 mt-5 rounded-2xl border-2 border-marca-200 bg-superficie p-3 shadow-lg"
+        >
+          <input type="hidden" name="token" value={doc.token} />
+          <input type="hidden" name="respuesta" value="aprobado" />
+          <BotonAccion className="btn btn-primario w-full text-lg" confirmar={`¿Confirmás que aceptás el presupuesto por ${dinero(doc.total, doc.moneda)}?${sena > 0 ? ` Para reservar se pide una seña de ${dinero(sena, doc.moneda)}.` : ""}`}>
+            <Icono n="check" /> Aceptar presupuesto
+          </BotonAccion>
+          {sena > 0 && (
+            <p className="mt-2 text-center text-sm text-suave">
+              Se reserva con una seña de {dinero(sena, doc.moneda)}. {tieneDatosDePago ? "Al aceptar vas a ver cómo pagarla." : `La coordinás con ${negocio.nombre}.`}
+            </p>
+          )}
+        </form>
+      )}
+
       {/* Qué puede hacer el cliente: una acción principal, bien clara */}
       <div className="no-imprimir mt-5 space-y-3">
-        {puedeResponder && (
-          <form action={responderPresupuesto}>
-            <input type="hidden" name="token" value={doc.token} />
-            <input type="hidden" name="respuesta" value="aprobado" />
-            <BotonAccion className="btn btn-primario w-full text-lg" confirmar={`¿Confirmás que aceptás el presupuesto por ${dinero(doc.total, doc.moneda)}?${sena > 0 ? ` Para reservar se pide una seña de ${dinero(sena, doc.moneda)}.` : ""}`}>
-              <Icono n="check" /> Aceptar presupuesto
-            </BotonAccion>
-            {sena > 0 && (
-              <p className="mt-2 text-center text-sm text-suave">
-                Se reserva con una seña de {dinero(sena, doc.moneda)}. {tieneDatosDePago ? "Al aceptar vas a ver cómo pagarla." : `La coordinás con ${negocio.nombre}.`}
-              </p>
-            )}
-          </form>
-        )}
-
         {senaPagada && <p className="aviso-ok flex items-center gap-2"><Icono n="check" /> La seña ya está paga. ¡Gracias!</p>}
 
         {pagarSena && !tieneDatosDePago && (

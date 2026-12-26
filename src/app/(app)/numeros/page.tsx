@@ -57,7 +57,7 @@ export default async function Numeros({ searchParams }: { searchParams: Promise<
       </div>
 
       {/* El número principal */}
-      <div className="rounded-2xl bg-destacado p-5 text-white">
+      <div className="rounded-2xl bg-cobrado p-5 text-white">
         <p className="text-white/80">{esActual ? "Este mes cobraste" : `En ${nombreMes(mes, true)} cobraste`}</p>
         <p className="text-4xl font-bold tracking-tight">{dinero(total)}</p>
         {dolares && <p className="text-lg font-semibold">+ {dinero(dolares.total, "USD")}</p>}
@@ -100,7 +100,7 @@ export default async function Numeros({ searchParams }: { searchParams: Promise<
                   className="group flex h-full items-end justify-center rounded-t-md hover:bg-slate-50"
                 >
                   <span
-                    className={`block w-full max-w-6 rounded-t ${elegido ? "bg-marca-600" : "bg-slate-300 group-hover:bg-marca-600/60"}`}
+                    className={`block w-full max-w-6 rounded-t ${elegido ? "bg-emerald-600" : "bg-slate-300 group-hover:bg-emerald-600/60"}`}
                     style={{ height: `${alto}%` }}
                   />
                 </Link>

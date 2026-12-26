@@ -8,6 +8,7 @@ import type { InStatement } from "@libsql/client";
 import { cerrarSesion, cifrarClave, claveCorrecta, crearSesion, requerirSesion, sesionActual } from "./auth";
 import { esConexionDelNegocio, huellaPedido } from "./conexion";
 import { avisar, avisoDePrueba } from "./avisos";
+import { esColor } from "./colores";
 import { CLIENTE_EJEMPLO, pagadoDePresupuesto, TIPOS_COMENTARIO } from "./datos";
 import { emailLaburo, enviarEmail, textoBienvenida } from "./email";
 import { origenValido } from "./origen";
@@ -214,6 +215,15 @@ export async function guardarNegocio(fd: FormData): Promise<Resultado> {
   );
   actualizar();
   return { ok: "Listo, guardamos los datos de tu negocio." };
+}
+
+/** Color de los presupuestos, cobros y perfil. Se guarda al tocarlo. */
+export async function guardarColor(color: string): Promise<Resultado> {
+  const { negocio } = await requerirSesion();
+  if (!esColor(color)) return { error: "Elegí uno de los colores de la lista." };
+  await ejecutar("UPDATE negocios SET color = ? WHERE id = ?", [color, negocio.id]);
+  actualizar();
+  return { ok: "Listo, guardamos tu color." };
 }
 
 /** Arma, cambia, publica o despublica el perfil público del trabajador. */

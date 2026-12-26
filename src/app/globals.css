@@ -20,6 +20,8 @@
   --color-superficie: #ffffff;
   /* Recuadros azules con números importantes (totales, "Te deben"). */
   --color-destacado: #112e6e;
+  /* Recuadros verdes: solo para la plata que ya entró. */
+  --color-cobrado: #0b5d45;
   --color-marca-hover: #1644b0;
 }
 
@@ -38,6 +40,7 @@
   --color-tinta: #e7ebf3;
   --color-suave: #a4aec3;
   --color-destacado: #1d3a86;
+  --color-cobrado: #0f523d;
 
   --color-slate-50: #1d2637;
   --color-slate-100: #232d40;
@@ -74,6 +77,34 @@
   --color-emerald-900: #9be8c4;
 
   --color-wa-oscuro: #0e8a68;
+}
+
+/*
+ * Color de cada negocio (ver src/lib/colores.ts). Pisa el azul de Laburo solo dentro de lo que ven sus clientes.
+ * De un color base salen todos los tonos, así el texto se lee bien con cualquiera.
+ */
+[data-color="verde"] { --base: #15703f; }
+[data-color="turquesa"] { --base: #0e7177; }
+[data-color="violeta"] { --base: #6d3fc0; }
+[data-color="bordo"] { --base: #9f2340; }
+[data-color="naranja"] { --base: #b4470f; }
+[data-color="grafito"] { --base: #4a5570; }
+
+[data-color]:not([data-color=""]) {
+  --color-marca-50: color-mix(in srgb, var(--base) 8%, white);
+  --color-marca-100: color-mix(in srgb, var(--base) 15%, white);
+  --color-marca-200: color-mix(in srgb, var(--base) 32%, white);
+  --color-marca-600: var(--base);
+  --color-marca-hover: color-mix(in srgb, var(--base) 85%, black);
+  --color-marca-700: color-mix(in srgb, var(--base) 88%, black);
+  --color-marca-900: color-mix(in srgb, var(--base) 55%, black);
+}
+[data-tema="oscuro"] [data-color]:not([data-color=""]) {
+  --color-marca-50: color-mix(in srgb, var(--base) 22%, #0e1320);
+  --color-marca-100: color-mix(in srgb, var(--base) 34%, #0e1320);
+  --color-marca-200: color-mix(in srgb, var(--base) 60%, #0e1320);
+  --color-marca-700: color-mix(in srgb, var(--base) 45%, white);
+  --color-marca-900: color-mix(in srgb, var(--base) 22%, white);
 }
 
 /* Letra un poco más grande que lo habitual: se lee mejor en el celular y al sol. */
