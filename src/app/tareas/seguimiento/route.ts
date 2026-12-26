@@ -19,7 +19,9 @@ const MAX_RECORDATORIOS = 40;
 export async function GET(request: Request) {
   await connection();
   const secreto = process.env.CRON_SECRET;
-  if (secreto && request.headers.get("authorization") !== `Bearer ${secreto}`) {
+  // En internet, sin la clave cargada en Vercel la tarea queda cerrada; en la compu se puede probar sin clave.
+  const abierta = !secreto && !process.env.VERCEL;
+  if (!abierta && (!secreto || request.headers.get("authorization") !== `Bearer ${secreto}`)) {
     return new Response("No autorizado", { status: 401 });
   }
 

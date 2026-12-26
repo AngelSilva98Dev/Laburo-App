@@ -73,7 +73,8 @@ export function emailLaburo() {
 
 /** Firma del link "no quiero más estos mails", para que nadie pueda dar de baja a otra persona. */
 export function firmaBaja(usuarioId: string) {
-  const secreto = process.env.CRON_SECRET || process.env.TURSO_AUTH_TOKEN || "laburo-local";
+  // No usa CRON_SECRET: al cargarla o cambiarla dejarían de andar los links de los mails ya enviados.
+  const secreto = process.env.TURSO_AUTH_TOKEN || "laburo-local";
   return createHmac("sha256", secreto).update(`baja:${usuarioId}`).digest("hex").slice(0, 24);
 }
 
